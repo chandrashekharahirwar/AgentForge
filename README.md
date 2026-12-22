@@ -12,7 +12,7 @@ A lightweight, dependency-free workflow studio for connecting AI agents, prompts
 [![Tests](https://github.com/chandrashekharahirwar/AgentForge/actions/workflows/test.yml/badge.svg)](https://github.com/chandrashekharahirwar/AgentForge/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-61d9a9?style=flat-square)](LICENSE)
 
-[**Open Live Demo**](https://agentforge-studio-eoer2.chandrashekhar746251.chatgpt.site) · [Quick Start](#quick-start) · [Features](#features) · [Local AI](#local-ai-with-ollama) · [Cloud AI](#live-ai-mode) · [Architecture](#architecture) · [Roadmap](#roadmap)
+[**Open Live Demo — Vercel**](https://agentforge-black.vercel.app/) · [Quick Start](#quick-start) · [Features](#features) · [Local AI](#local-ai-with-ollama) · [Cloud AI](#live-ai-mode) · [Architecture](#architecture) · [Roadmap](#roadmap)
 
 </div>
 
@@ -186,7 +186,7 @@ The test suite covers demo execution, conditional routing, transformations, live
 
 ### Deployment
 
-The `dist/` directory is a buildless static app. It includes a ready-to-use [Vercel configuration](vercel.json): import this repository at [Vercel](https://vercel.com/new), use the Other framework preset, and deploy the `dist/` output directory. The configuration skips dependency installation and the build step. Demo mode works without a backend. The public live demo is available at the link above. Ollama requires the local AgentForge server and a downloaded model. Never embed API credentials in frontend code.
+The `dist/` directory is a buildless static app. It includes a ready-to-use [Vercel configuration](vercel.json): import this repository at [Vercel](https://vercel.com/new), use the Other framework preset, and deploy the `dist/` output directory. The configuration skips dependency installation and the build step. Demo mode works without a backend. The public live demo is deployed on Vercel at the link above. The production deployment is a static snapshot; GitHub auto-deploy requires a linked Vercel Git integration. Ollama requires the local AgentForge server and a downloaded model. Never embed API credentials in frontend code.
 
 ## Roadmap
 
