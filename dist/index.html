@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101116"><meta name="description" content="AgentForge — a visual AI workflow builder."><title>AgentForge — Workflow Studio</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2.5 21 7.7v8.6l-9 5.2-9-5.2V7.7L12 2.5Z" stroke="currentColor" stroke-width="1.7"/><path d="m7 9 5-3 5 3v6l-5 3-5-3V9Zm0 0 5 3 5-3m-5 3v6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><strong>AgentForge<span class="brand-dot">.</span></strong></div>
+    <div class="header-divider"></div><div class="workspace-label">Workspace <span>/</span> <button class="workflow-name" id="workflowName" title="Rename workflow">Research assistant</button><span class="tiny-chevron">⌄</span></div>
+    <div class="header-right"><span id="saveStatus" class="save-status"><span></span> Saved locally</span><button class="button ghost" id="templatesBtn"><span data-icon="layers"></span> Templates</button><button class="button ghost" id="exportBtn"><span data-icon="download"></span> Export</button><button class="button primary" id="runBtn"><span data-icon="play"></span> Run workflow <kbd>⌘↵</kbd></button></div>
+  </header>
+  <main class="workspace">
+    <aside class="left-panel">
+      <div class="left-top"><div class="eyebrow">WORKFLOW STUDIO</div><div class="panel-title">Build your agent</div><p>Drag nodes or click to add.</p><label class="search"><span data-icon="search"></span><input id="nodeSearch" placeholder="Search nodes..." aria-label="Search nodes"><kbd>/</kbd></label></div>
+      <div class="library" id="nodeLibrary"></div>
+      <div class="library-bottom"><button class="button ghost full" id="importBtn"><span data-icon="upload"></span> Import workflow</button><button class="button ghost full" id="newBtn"><span data-icon="plus"></span> New workflow</button><div class="left-footer"><div class="avatar">AF</div><div><strong>Local workspace</strong><small>Personal project</small></div><button class="icon-button" id="settingsBtn" title="Settings"><span data-icon="settings"></span></button></div></div>
+    </aside>
+    <section class="studio">
+      <div class="studio-bar"><div class="tabs"><button class="tab active" data-view="editor"><span data-icon="workflow"></span> Editor</button><button class="tab" data-view="history"><span data-icon="clock"></span> Run history <span id="historyCount" class="count">0</span></button></div><div class="studio-actions"><button class="icon-button" id="undoBtn" title="Undo (Ctrl+Z)"><span data-icon="undo"></span></button><button class="icon-button" id="redoBtn" title="Redo (Ctrl+Shift+Z)"><span data-icon="redo"></span></button><span class="vertical-line"></span><button class="icon-button" id="fitBtn" title="Fit to view"><span data-icon="fit"></span></button><button class="icon-button" id="helpBtn" title="How to use"><span data-icon="help"></span></button></div></div>
+      <div class="canvas" id="canvas" tabindex="0" aria-label="Workflow editor canvas">
+        <div class="canvas-hint"><span class="status-light"></span> <span id="canvasName">Research assistant</span><span class="hint-divider"></span><span id="nodeCount">4 nodes</span></div>
+        <div class="viewport" id="viewport"><svg id="connections" class="connections" xmlns="http://www.w3.org/2000/svg"></svg><div id="nodes"></div></div>
+        <div class="empty-state" id="emptyState" hidden><div class="empty-icon" data-icon="workflow"></div><h2>Start building</h2><p>Add an Input node, then connect it to the next step.</p><button class="button primary" id="emptyAdd">Add input node</button></div>
+        <div class="canvas-toolbar"><button class="icon-button" id="pointerMode" title="Select mode"><span data-icon="cursor"></span></button><button class="icon-button" id="panMode" title="Pan mode"><span data-icon="hand"></span></button><span class="vertical-line"></span><button class="icon-button" id="minusZoom" title="Zoom out"><span data-icon="minus"></span></button><span id="zoomText">100%</span><button class="icon-button" id="plusZoom" title="Zoom in"><span data-icon="plus"></span></button><span class="vertical-line"></span><button class="icon-button" id="resetZoom" title="Reset view"><span data-icon="fit"></span></button></div>
+        <div class="minimap"><canvas id="minimap" width="152" height="88"></canvas><span>WORKFLOW MAP</span></div>
+        <div id="connectHint" class="connect-hint" hidden>Click an input port to connect. <button id="cancelConnect">Cancel</button></div>
+      </div>
+      <div class="history-view" id="historyView" hidden><div class="history-heading"><div><h2>Run history</h2><p>Explore previous workflow executions.</p></div><button class="button ghost" id="clearHistory">Clear history</button></div><div id="historyList"></div></div>
+      <section class="console" id="console"><div class="console-head"><div class="tabs"><button class="tab active" data-console="output"><span data-icon="terminal"></span> Output</button><button class="tab" data-console="logs"><span data-icon="list"></span> Logs <span class="count" id="logCount">0</span></button></div><div class="console-actions"><span class="run-status" id="runStatus">Ready</span><button id="copyOutput" title="Copy output" class="icon-button"><span data-icon="copy"></span></button><button id="clearOutput" title="Clear output" class="icon-button"><span data-icon="trash"></span></button><button id="toggleConsole" title="Collapse console" class="icon-button"><span data-icon="chevron"></span></button></div></div><div class="console-content" id="consoleContent"><span data-icon="terminal" class="console-empty-icon"></span><p>Run your workflow to see results here.</p><button class="text-button" id="quickRun">Run now <span>↵</span></button></div></section>
+    </section>
+    <aside class="right-panel" id="rightPanel"><div class="right-head"><div><div class="eyebrow">INSPECTOR</div><h2>Node settings</h2></div><button class="icon-button" title="Deselect node" id="deselectBtn"><span data-icon="x"></span></button></div><div id="inspector"></div></aside>
+  </main>
+  <footer class="footer"><span><i></i> AgentForge local engine <span class="footer-sep">|</span> <span id="modeLabel">Demo mode</span></span><span>Workflow data stays in this browser <span class="footer-sep">|</span> v1.0.0</span></footer>
+</div>
+<div id="modal" class="modal-shell" hidden><div class="modal-backdrop" data-close-modal></div><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header><h2 id="modalTitle"></h2><button class="icon-button" data-close-modal aria-label="Close dialog"><span data-icon="x"></span></button></header><div id="modalBody"></div></section></div>
+<input type="file" id="fileInput" accept="application/json,.json" hidden><div id="toast" role="status" class="toast" hidden></div>
+<script type="module" src="./app.js"></script>
+</body></html>
