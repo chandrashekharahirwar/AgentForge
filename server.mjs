@@ -1,35 +1,36 @@
 /**
- * Optional local development server with a server-side OpenAI-compatible proxy.
- * Starts on loopback; never place this unauthenticated server on the public internet.
+ * Local AgentForge server with optional Ollama and OpenAI-compatible adapters.
+ * Starts on loopback; never expose this unauthenticated server publicly.
  */
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {generateChat,listOllamaModels,ProviderError} from './providers.mjs';
 const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'dist');
 const port=Number(process.env.PORT)||8787;
 const host='127.0.0.1';
+const allowedHosts=new Set(['localhost:'+port,'127.0.0.1:'+port]);
+const allowedOrigins=new Set([...allowedHosts].map(h=>'http://'+h));
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'};
 const files=new Set(['index.html','style.css','app.js','engine.js']);
 const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))};
 async function readBody(req){let chunks=[],size=0;for await(const chunk of req){size+=chunk.length;if(size>64*1024)throw Error('Request too large');chunks.push(chunk)}return JSON.parse(Buffer.concat(chunks).toString('utf8'))}
 http.createServer(async(req,res)=>{
+  // Protect both local model execution and cloud credentials from cross-origin requests.
+  if(!allowedHosts.has(req.headers.host))return json(res,403,{error:'Use the local AgentForge address.'});
   const url=new URL(req.url,'http://localhost:'+port);
-  if(url.pathname==='/api/chat'&&req.method==='POST'){
-    // Reject other web origins to avoid cross-site use of the user's API key.
-    if(req.headers.origin&&!['http://localhost:'+port,'http://127.0.0.1:'+port].includes(req.headers.origin))return json(res,403,{error:'Open the local AgentForge app to use the local model proxy.'});
-    if(!process.env.OPENAI_API_KEY)return json(res,503,{error:'Set OPENAI_API_KEY before starting the local server.'});
-    let data;try{data=await readBody(req)}catch{return json(res,400,{error:'Invalid JSON or request too large.'})}
-    if(typeof data?.prompt!=='string'||typeof data?.model!=='string'||typeof data?.system!=='string'||!data.model.trim())return json(res,400,{error:'Expected model, system and prompt strings.'});
+  if(url.pathname.startsWith('/api/')){
+    if(req.headers.origin&&!allowedOrigins.has(req.headers.origin)||req.headers['sec-fetch-site']==='cross-site')return json(res,403,{error:'Open the local AgentForge app to use the local model proxy.'});
     try{
-      const base=(process.env.OPENAI_BASE_URL||'https://api.openai.com/v1').replace(/\/$/,'');
-      const response=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+process.env.OPENAI_API_KEY},body:JSON.stringify({model:data.model,messages:[{role:'system',content:data.system},{role:'user',content:data.prompt}],temperature:Number.isFinite(data.temperature)?Math.max(0,Math.min(2,data.temperature)):.7}),signal:AbortSignal.timeout(90000)});
-      const result=await response.json();
-      if(!response.ok)return json(res,502,{error:'Provider request failed (HTTP '+response.status+'). Check your model and API configuration.'});
-      const text=result?.choices?.[0]?.message?.content;
-      if(typeof text!=='string')return json(res,502,{error:'Provider did not return a text response.'});
-      return json(res,200,{text});
-    }catch(e){return json(res,502,{error:'Unable to connect to the configured model provider.'})}
+      if(url.pathname==='/api/models'&&req.method==='GET')return json(res,200,{models:await listOllamaModels()});
+      if(url.pathname==='/api/chat'&&req.method==='POST'){
+        if(!req.headers['content-type']?.startsWith('application/json'))return json(res,415,{error:'Send application/json.'});
+        let data;try{data=await readBody(req)}catch{return json(res,400,{error:'Invalid JSON or request too large.'})}
+        return json(res,200,{text:await generateChat(data)});
+      }
+      return json(res,404,{error:'API route not found.'});
+    }catch(e){return json(res,e instanceof ProviderError?e.status:502,{error:e instanceof ProviderError?e.message:'Unexpected model provider error.'});}
   }
   if(req.method!=='GET'&&req.method!=='HEAD')return json(res,405,{error:'Method not allowed.'});
   const name=url.pathname==='/'?'index.html':url.pathname.slice(1);

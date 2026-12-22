@@ -6,13 +6,13 @@
 
 A lightweight, dependency-free workflow studio for connecting AI agents, prompts, logic, transformations, and outputs.
 
-[![Version](https://img.shields.io/badge/version-1.0.0-8b5cf6?style=flat-square)](https://github.com/chandrashekharahirwar/AgentForge)
+[![Version](https://img.shields.io/badge/version-1.1.0-8b5cf6?style=flat-square)](https://github.com/chandrashekharahirwar/AgentForge)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-f7df1e?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Tests](https://github.com/chandrashekharahirwar/AgentForge/actions/workflows/test.yml/badge.svg)](https://github.com/chandrashekharahirwar/AgentForge/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-61d9a9?style=flat-square)](LICENSE)
 
-[Quick Start](#quick-start) · [Features](#features) · [Live AI](#live-ai-mode) · [Architecture](#architecture) · [Roadmap](#roadmap)
+[**Open Live Demo**](https://agentforge-studio-eoer2.chandrashekhar746251.chatgpt.site) · [Quick Start](#quick-start) · [Features](#features) · [Local AI](#local-ai-with-ollama) · [Cloud AI](#live-ai-mode) · [Architecture](#architecture) · [Roadmap](#roadmap)
 
 </div>
 
@@ -22,7 +22,7 @@ A lightweight, dependency-free workflow studio for connecting AI agents, prompts
 
 AgentForge is a local-first, visual tool for building directed AI workflows. Instead of writing integration code from scratch, place nodes on an interactive canvas, connect them, configure their behavior, and execute the resulting pipeline.
 
-The workflow engine supports validation, branching, execution events, and outputs. The studio works out of the box in a clearly labeled **demo mode**, and can connect to an OpenAI-compatible model API through an optional local server.
+The workflow engine supports validation, branching, execution events, and outputs. Try the public **demo mode** without an API key, or run the studio locally with **Ollama** to generate real responses using downloaded models. An optional OpenAI-compatible adapter is also available.
 
 ```mermaid
 flowchart LR
@@ -51,7 +51,7 @@ flowchart LR
 | Workflow engine | Executes a validated directed acyclic graph, routes active branches, and skips inactive nodes. |
 | Execution console | Inspect output, node-level logs, status, and previous runs. |
 | Local workspace | Persist workflows in browser storage; export or import JSON. |
-| Flexible execution | Run in demo mode or connect an actual model through a local API. |
+| Flexible execution | Demo mode, local Ollama model discovery and inference, or an OpenAI-compatible provider. |
 | Developer friendly | No npm dependencies, built-in test suite, and GitHub Actions checks. |
 
 ### Supported nodes
@@ -60,7 +60,7 @@ flowchart LR
 |---|---|
 | Input | Supplies initial text to the workflow. |
 | Prompt | Substitutes incoming data into a template using `{{input}}`. |
-| AI Agent | Calls a model provider in live mode or emits labeled demo output. |
+| AI Agent | Calls Ollama or a configured cloud model in live mode, or emits labeled demo output. |
 | Condition | Routes execution to a true or false branch based on text matching. |
 | Transform | Applies uppercase, lowercase, trim, or prefix operations. |
 | Output | Collects the final result. |
@@ -90,6 +90,38 @@ The default Research Assistant template is ready to run. Click **Run workflow** 
 | Space + drag | Pan the canvas |
 | / | Search the node library |
 | Esc | Cancel a connection or close a dialog |
+
+## Local AI with Ollama
+
+Ollama lets you run a downloaded text model on your machine. No paid model API key is required for a local model. The public demo is a static preview; real local inference runs from your own computer.
+
+1. Install [Ollama](https://ollama.com/download) for your operating system.
+2. Download a lightweight model (internet access and sufficient disk space are required):
+
+```bash
+ollama pull llama3.2:1b
+```
+
+3. Start Ollama if it is not already running:
+
+```bash
+ollama serve
+```
+
+4. In another terminal, start AgentForge:
+
+```bash
+npm start
+```
+
+5. Open **http://localhost:8787**, then click the settings gear.
+6. Select **ollama** execution mode and click **Discover installed models**.
+7. Choose a downloaded model, save settings, and run the workflow.
+
+Each AI Agent node can override the default Ollama model. The AgentForge server calls Ollama on loopback using its [chat API](https://docs.ollama.com/api/chat) and [model listing API](https://docs.ollama.com/api/tags). It does not fall back to a paid provider on failure.
+
+> [!NOTE]
+> Model speed and quality depend on the selected model and your computer's available CPU/GPU memory. Use downloaded local models, not Ollama Cloud models. The local model server is not exposed by the public demo.
 
 ## Live AI mode
 
@@ -130,10 +162,12 @@ AgentForge/
 │   ├── app.js           # Editor, state and API adapter
 │   └── engine.js        # Graph validation and execution
 ├── tests/
-│   └── engine.test.js   # Node.js test suite
+│   ├── engine.test.js   # Graph executor tests
+│   └── providers.test.js # Model adapter tests
 ├── .github/workflows/
 │   └── test.yml         # Continuous integration
 ├── server.mjs           # Local static server and model proxy
+├── providers.mjs        # Ollama and OpenAI-compatible adapters
 ├── package.json
 ├── LICENSE
 └── README.md
@@ -148,11 +182,11 @@ npm run check
 npm test
 ```
 
-The test suite covers demo execution, conditional routing, transformations, live model adapters, invalid ports, duplicate edges, cycles, and missing input or provider errors.
+The test suite covers demo execution, conditional routing, transformations, live model adapters, invalid ports, duplicate edges, cycles, and missing input or provider errors. Adapter tests verify key-free Ollama inference, model discovery, cloud-model refusal, and OpenAI configuration with mocked HTTP responses.
 
 ### Deployment
 
-The `dist/` directory is a buildless static app that can be hosted with GitHub Pages or another static host. Demo mode works without a backend. Live mode requires a separately configured compatible endpoint; never embed API credentials in frontend code.
+The `dist/` directory is a buildless static app that can be hosted with GitHub Pages or another static host. Demo mode works without a backend. The public live demo is available at the link above. Ollama requires the local AgentForge server and a downloaded model. Never embed API credentials in frontend code.
 
 ## Roadmap
 
@@ -160,6 +194,8 @@ The `dist/` directory is a buildless static app that can be hosted with GitHub P
 - [x] Graph executor, conditional paths, logs, and history
 - [x] JSON import/export and local persistence
 - [x] Optional live model proxy
+- [x] Public interactive demo
+- [x] Local Ollama integration and installed-model discovery
 - [ ] Streaming model outputs and richer traces
 - [ ] Custom tool nodes and structured data
 - [ ] Multiple workflow projects
@@ -177,6 +213,6 @@ Released under the [MIT License](LICENSE).
 
 <div align="center">
 
-Maintained by [Chandrashekhar Ahirwar](https://github.com/chandrashekharahirwar) · AgentForge v1.0.0
+Maintained by [Chandrashekhar Ahirwar](https://github.com/chandrashekharahirwar) · AgentForge v1.1.0
 
 </div>

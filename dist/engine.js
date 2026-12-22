@@ -54,7 +54,7 @@ export async function execute(graph,{input,mode='demo',agent,signal,stepDelay=0,
       else if(n.type==='agent'){
         if(mode==='live'){
           if(!agent)throw Error('No live model provider configured.');
-          result=await agent({model:c.model,system:c.system,prompt:received,temperature:Number(c.temperature)||0,signal});
+          result=await agent({model:c.model,ollamaModel:c.ollamaModel,system:c.system,prompt:received,temperature:Number(c.temperature)||0,signal});
         }else{
           result='[Demo response — no model was called]\n\nWorkflow received this prompt:\n'+received+'\n\nThe agent node successfully processed the prompt. Switch to Live mode with a configured local API to generate an AI response.';
         }
