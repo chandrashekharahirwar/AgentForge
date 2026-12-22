@@ -186,7 +186,7 @@ The test suite covers demo execution, conditional routing, transformations, live
 
 ### Deployment
 
-The `dist/` directory is a buildless static app that can be hosted with GitHub Pages or another static host. Demo mode works without a backend. The public live demo is available at the link above. Ollama requires the local AgentForge server and a downloaded model. Never embed API credentials in frontend code.
+The `dist/` directory is a buildless static app. It includes a ready-to-use [Vercel configuration](vercel.json): import this repository at [Vercel](https://vercel.com/new), use the Other framework preset, and deploy the `dist/` output directory. The configuration skips dependency installation and the build step. Demo mode works without a backend. The public live demo is available at the link above. Ollama requires the local AgentForge server and a downloaded model. Never embed API credentials in frontend code.
 
 ## Roadmap
 
