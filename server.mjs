@@ -13,7 +13,7 @@ const host='127.0.0.1';
 const allowedHosts=new Set(['localhost:'+port,'127.0.0.1:'+port]);
 const allowedOrigins=new Set([...allowedHosts].map(h=>'http://'+h));
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8'};
-const files=new Set(['index.html','style.css','app.js','engine.js','tools.js']);
+const files=new Set(['index.html','style.css','app.js','engine.js','tools.js','online.js']);
 const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))};
 async function readBody(req){let chunks=[],size=0;for await(const chunk of req){size+=chunk.length;if(size>64*1024)throw Error('Request too large');chunks.push(chunk)}return JSON.parse(Buffer.concat(chunks).toString('utf8'))}
 http.createServer(async(req,res)=>{

@@ -2,7 +2,7 @@
 export const TYPES = {
   input: { label:'Input', category:'Core', icon:'play', color:'emerald', description:'Start a workflow with user input.', defaults:{prompt:'Explain a concept in three short points.'} },
   prompt: { label:'Prompt', category:'AI', icon:'text', color:'violet', description:'Construct a reusable prompt.', defaults:{template:'You are a helpful assistant.\n\nUser request: {{input}}'} },
-  agent: { label:'AI Agent', category:'AI', icon:'spark', color:'blue', description:'Generate a response using a language model.', defaults:{model:'gpt-4o-mini',system:'Be concise, practical and accurate.',temperature:0.7} },
+  agent: { label:'AI Agent', category:'AI', icon:'spark', color:'blue', description:'Generate a response using a language model.', defaults:{tools:'math + clock',model:'gpt-4o-mini',system:'Be concise, practical and accurate.',temperature:0.7} },
   condition: { label:'Condition', category:'Logic', icon:'branch', color:'orange', description:'Route the result by a text condition.', defaults:{operator:'contains',value:'yes'} },
   transform: { label:'Transform', category:'Logic', icon:'code', color:'pink', description:'Format or manipulate incoming text.', defaults:{operation:'uppercase',prefix:'Result: '} },
   memory: { label:'Memory', category:'AI', icon:'memory', color:'teal', description:'Recall or remember context across runs.', defaults:{key:'conversation',operation:'recall and remember'} },
@@ -14,6 +14,10 @@ export const TYPES = {
 const base=(id,type,x,y,title,config={})=>({id,type,x,y,title,config:{...TYPES[type].defaults,...config}});
 export function template(name='assistant'){
   if(name==='classifier') return {name:'Intent router',nodes:[base('a','input',80,160,'Incoming request',{prompt:'yes, I need help'}),base('b','condition',360,160,'Needs assistance?',{value:'yes'}),base('c','output',660,55,'Matched',{title:'Needs support'}),base('d','transform',660,280,'Format fallback',{operation:'prefix',prefix:'No match: '}),base('e','output',940,280,'Fallback')],edges:[{from:'a',to:'b',port:'out'},{from:'b',to:'c',port:'true'},{from:'b',to:'d',port:'false'},{from:'d',to:'e',port:'out'}]};
+  if(name==='autonomous')return {name:'Tool assistant',nodes:[
+    base('a','input',45,180,'Your question',{prompt:'Use the calculator to multiply 137 by 29. Then check the current time in Bhopal, India. Give both results in two short lines.'}),
+    base('b','agent',330,180,'Tool assistant',{tools:'math + clock',system:'Use your tools to verify facts. Present the results briefly and include units where appropriate.'}),
+    base('c','output',615,180,'Verified answer')],edges:[{from:'a',to:'b',port:'out'},{from:'b',to:'c',port:'out'}]};
   if(name==='team')return {name:'Research team',nodes:[
     base('a','input',45,190,'Research question',{prompt:'Design a concise plan for a student AI project.'}),
     base('b','agent',315,65,'Research specialist',{system:'Research the topic and identify the most important considerations.'}),
@@ -63,7 +67,7 @@ export function snapshotMemory(memory={}){
   const entries=Object.entries(memory&&typeof memory==='object'?memory:{}).filter(([k,v])=>/^[a-zA-Z0-9_. -]{1,64}$/.test(k)&&Array.isArray(v));
   return new Map(entries.slice(-40).map(([k,v])=>[k,v.filter(x=>typeof x==='string').slice(-12).map(x=>x.slice(0,1800))]));
 }
-export function demoResponse(prompt){return '[Demo response — no model was called]\n\nWorkflow received this prompt:\n'+String(prompt).slice(0,12000)+'\n\nTo generate a real AI response, run AgentForge locally with an Ollama or OpenAI-compatible provider.'}
+export function demoResponse(prompt){return '[Demo response — no model was called]\n\nWorkflow received this prompt:\n'+String(prompt).slice(0,12000)+'\n\nFor real responses, enable online AI on the hosted site or connect a local model.'}
 export async function execute(graph,{input,mode='demo',agent,search,api,memory={},signal,stepDelay=0,onEvent=()=>{},onChunk=()=>{},demoStreaming=false}={}){
   const order=validate(graph); if(!graph.nodes.some(n=>n.type==='input'))throw Error('Add an Input node before running.');
   const values=new Map(),routes=new Map(),outputs=[],events=[],memoryState=snapshotMemory(memory);
@@ -84,7 +88,9 @@ export async function execute(graph,{input,mode='demo',agent,search,api,memory={
       else if(n.type==='agent'){
         if(mode==='live'){
           if(!agent)throw Error('No live model provider configured.');
-          result=await agent({model:c.model,ollamaModel:c.ollamaModel,system:c.system,prompt:received,temperature:Number(c.temperature)||0,signal,onDelta:delta=>onChunk({id,delta:String(delta)})});
+          result=await agent({model:c.model,tools:c.tools||'off',onTool:tool=>{
+            const entry={id,status:'tool',tool,time:new Date().toISOString()};events.push(entry);onEvent(entry);
+          },ollamaModel:c.ollamaModel,system:c.system,prompt:received,temperature:Number(c.temperature)||0,signal,onDelta:delta=>onChunk({id,delta:String(delta)})});
         }else{
           result=demoResponse(received);
           if(demoStreaming){for(const piece of result.match(/.{1,40}|\n/gs)||[]){if(signal?.aborted)throw Error('Run cancelled.');onChunk({id,delta:piece});await new Promise(r=>setTimeout(r,12))}}
@@ -115,6 +121,7 @@ export async function execute(graph,{input,mode='demo',agent,search,api,memory={
         if(!api)throw Error('HTTP API adapter is unavailable.');
         result=await api({config:c,input:received,signal});
       }else if(n.type==='output')outputs.push({nodeId:id,title:c.title||n.title,value:result});
+      if(signal?.aborted)throw Error('Run cancelled.');
       values.set(id,result);event(id,'success',result);
     }catch(e){event(id,'error',undefined,e.message);throw e;}
   }

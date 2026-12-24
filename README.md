@@ -2,17 +2,17 @@
 
 # AgentForge
 
-**Build AI workflows visually. Run them locally. Own the source.**
+**Build visual workflows. Give agents tools. Follow each decision in the run log.**
 
 A lightweight, dependency-free workflow studio for connecting AI agents, memory, web search, HTTP APIs, logic, and outputs.
 
-[![Version](https://img.shields.io/badge/version-2.0.0-8b5cf6?style=flat-square)](https://github.com/chandrashekharahirwar/AgentForge)
+[![Version](https://img.shields.io/badge/version-3.0.0-8b5cf6?style=flat-square)](https://github.com/chandrashekharahirwar/AgentForge)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-f7df1e?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Tests](https://github.com/chandrashekharahirwar/AgentForge/actions/workflows/test.yml/badge.svg)](https://github.com/chandrashekharahirwar/AgentForge/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-61d9a9?style=flat-square)](LICENSE)
 
-[**Open Live Demo — Vercel**](https://agentforge-black.vercel.app/) · [Quick Start](#quick-start) · [Features](#features) · [Local AI](#local-ai-with-ollama) · [Cloud AI](#live-ai-mode) · [Architecture](#architecture) · [Roadmap](#roadmap)
+[**Launch AgentForge**](https://agentforge-black.vercel.app/) · [Online trial](#online-trial) · [Quick Start](#quick-start) · [Features](#features) · [Local AI](#local-ai-with-ollama) · [Cloud AI](#live-ai-mode) · [Architecture](#architecture) · [Roadmap](#roadmap)
 
 </div>
 
@@ -22,25 +22,31 @@ A lightweight, dependency-free workflow studio for connecting AI agents, memory,
 
 AgentForge is a local-first, visual tool for building directed AI workflows. Instead of writing integration code from scratch, place nodes on an interactive canvas, connect them, configure their behavior, and execute the resulting pipeline.
 
-The workflow engine supports validation, branching, execution events, and outputs. Try the public **demo mode** without an API key, or run the studio locally with **Ollama** to generate real responses using downloaded models. An optional OpenAI-compatible adapter is also available.
+The editor starts in simulated demo mode. You can try an online model on the hosted site or use Ollama on your own computer. The visual canvas, graph engine and local server have no npm runtime dependencies.
+
+## Online trial
+
+1. Open [AgentForge on Vercel](https://agentforge-black.vercel.app/). Choose **Templates → Tool assistant** if you have an existing workflow.
+2. Click **Try online AI**, review the privacy notice and select **Enable online AI**.
+3. Click **Run workflow**. The sample asks the model to calculate 137 × 29 and check the time in Bhopal. Expand each tool result or open **Logs** to see what actually ran.
+4. To try your own prompt, open **Playground**. Select the AI Agent node in the editor to change its tool permissions.
 
 ```mermaid
 flowchart LR
-    A["Input"] --> B["Prompt"]
-    B --> C["AI Agent"]
-    C --> D{"Condition"}
-    D -->|True| E["Transform"]
-    D -->|False| F["Output"]
-    E --> G["Output"]
-    classDef input fill:#183c34,color:#9ff3d1,stroke:#68dbb4
-    classDef ai fill:#30254b,color:#e3d2ff,stroke:#a78bfa
-    classDef logic fill:#472f20,color:#ffcf9e,stroke:#ffb66e
-    classDef output fill:#1b3b46,color:#a2edff,stroke:#6bd4df
-    class A input
-    class B,C ai
-    class D,E logic
-    class F,G output
+    A[Input] --> B[AI Agent]
+    B -->|Tool request| C{Allowed?}
+    C -->|Yes| D[Calculator / Clock / Wikipedia]
+    D -->|Result| B
+    C -->|No| E[Stop]
+    B -->|Final answer| F[Output]
 ```
+
+The model chooses the tools for each question. A single agent invocation allows up to three tool calls across at most four model rounds. Tool sets are **off**, **math + clock**, and **math + clock + Wikipedia**. Math supports two operands and one basic operation at a time. The clock uses IANA time zones. Wikipedia requires an extra confirmation and receives the search topic. No automatic tool can run code, make arbitrary HTTP requests, or write to external services.
+
+> [!IMPORTANT]
+> Trial use only. The hosted route uses [NVIDIA Nemotron 3.5 Lightning Free](https://vercel.com/ai-gateway/models/nvidia/nemotron-3.5-lightning-free) through Vercel AI Gateway. NVIDIA logs prompts and replies for model improvement. Use only public information. Requests can include system instructions, upstream results, recalled memory and recent conversation context. Online mode is opt-in per page session. Reload to return to the saved mode. Switching modes clears the Playground chat.
+
+The server checks current endpoint prices before it submits a prompt and stops if it cannot verify zero token rates. It never substitutes a paid model. Availability depends on provider capacity, eligibility and quota. Online trial requests are limited to 24,000 prompt characters, 4,000 instruction characters and a 90-second time limit. The editor allows six online agent nodes per run.
 
 ## Features
 
@@ -55,7 +61,7 @@ flowchart LR
 | Search and API tools | Retrieve Wikipedia results, optionally use Brave Search, and call CORS-enabled HTTPS APIs. |
 | Playground | Test an individual agent in a streaming chat without running the workflow. |
 | Local workspace | Persist workflows in browser storage; export or import JSON. |
-| Flexible execution | Demo mode, local Ollama model discovery and inference, or an OpenAI-compatible provider. |
+| Flexible execution | Simulated demo, opt-in online AI, local Ollama, or a custom OpenAI-compatible provider. |
 | Developer friendly | No npm dependencies, built-in test suite, and GitHub Actions checks. |
 
 ### Supported nodes
@@ -64,7 +70,7 @@ flowchart LR
 |---|---|
 | Input | Supplies initial text to the workflow. |
 | Prompt | Substitutes incoming data into a template using `{{input}}`. |
-| AI Agent | Calls Ollama or a configured cloud model in live mode, or emits labeled demo output. |
+| AI Agent | Streams model output and supports tool selection in hosted online mode. Demo mode emits labeled simulated output. |
 | Condition | Routes execution to a true or false branch based on text matching. |
 | Transform | Applies uppercase, lowercase, trim, or prefix operations. |
 | Memory | Recall, append, or recall and append named context. |
@@ -87,7 +93,7 @@ Open **http://localhost:8787**.
 
 The default Research Assistant template is ready to run. Click **Run workflow** to see the execution results and logs. No model API key is required in demo mode.
 
-### What's new in v2.0
+### Workflow examples
 
 Open **Templates** to try four new workflows:
 
@@ -125,7 +131,7 @@ Memory and run history stay in browser storage; memory is limited to 40 keys, 12
 
 ## Local AI with Ollama
 
-Ollama lets you run a downloaded text model on your machine. No paid model API key is required for a local model. The public demo is a static preview; real local inference runs from your own computer.
+Ollama lets you run a downloaded text model on your machine. No paid model API key is required for a local model. Local Ollama runs on your own computer. The hosted trial is a separate provider. Automatic tool calling is currently available in hosted online mode.
 
 1. Install [Ollama](https://ollama.com/download) for your operating system.
 2. Download a lightweight model (internet access and sufficient disk space are required):
@@ -192,11 +198,15 @@ AgentForge/
 │   ├── index.html       # Visual workspace
 │   ├── style.css        # Responsive dark theme
 │   ├── app.js           # Editor, state and API adapter
+│   ├── online.js        # Hosted streaming client
 │   ├── engine.js        # Graph validation and execution
 │   └── tools.js         # Wikipedia search and CORS HTTP tools
+├── api/agent.mjs        # Same-origin Vercel Function
+├── lib/online.mjs       # Pricing guard, model loop and tool execution
 ├── tests/
 │   ├── engine.test.js   # Graph executor tests
 │   ├── providers.test.js # Model adapter tests
+│   ├── online.test.js    # Tool policy and streaming protocol
 │   └── v2.test.js        # Memory, tools, merge and streaming
 ├── .github/workflows/
 │   └── test.yml         # Continuous integration
@@ -216,11 +226,15 @@ npm run check
 npm test
 ```
 
-The test suite covers demo execution, conditional routing, transformations, live model adapters, invalid ports, duplicate edges, cycles, and missing input or provider errors. Adapter tests verify key-free Ollama inference, model discovery, cloud-model refusal, and OpenAI configuration with mocked HTTP responses.
+The test suite uses mock providers and needs no tokens or external network. It covers the hosted agent loop, pricing guard, request limits, tool allowlist, cancellation, streaming, demo execution, conditional routing, transformations, live model adapters, invalid ports, duplicate edges, cycles, and missing input or provider errors. Adapter tests verify key-free Ollama inference, model discovery, cloud-model refusal, and OpenAI configuration with mocked HTTP responses.
 
 ### Deployment
 
-The `dist/` directory is a buildless static app. It includes a ready-to-use [Vercel configuration](vercel.json): import this repository at [Vercel](https://vercel.com/new), use the Other framework preset, and deploy the `dist/` output directory. The configuration skips dependency installation and the build step. Demo mode works without a model backend. Wikipedia and HTTP API nodes can perform real network requests in the browser; Brave Search requires the local server. The public live demo is deployed on Vercel at the link above. The production deployment is a static snapshot; GitHub auto-deploy requires a linked Vercel Git integration. Ollama requires the local AgentForge server and a downloaded model. Never embed API credentials in frontend code.
+Deploy the repository root to Vercel using the Other preset and [vercel.json](vercel.json). The frontend is served from `dist/`. Keep `api/agent.mjs`, `lib/online.mjs` and `package.json` with the project. Serving only `dist/` does not include online AI.
+
+The hosted function uses Vercel project OIDC to access AI Gateway. No API key belongs in the browser or repository. A fork needs access to that model through its own Vercel team. If free access is unavailable, demo and local modes remain usable.
+
+This public trial uses same-origin checks, input bounds, and best-effort per-instance throttling (10 requests/minute per IP and six active requests per instance). These limits do not provide authentication or a global quota. Before scaling beyond a portfolio trial, configure authentication and shared rate limiting. Vercel hosting limits still apply. A Git integration is required for automatic redeployment on push.
 
 ## Roadmap
 
@@ -233,7 +247,9 @@ The `dist/` directory is a buildless static app. It includes a ready-to-use [Ver
 - [x] Streaming model outputs
 - [x] Memory, merge, web search and HTTP API nodes
 - [x] Multi-agent templates and playground
-- [ ] Richer traces and authenticated custom tools
+- [x] Online trial with streaming model responses
+- [x] Model-selected calculator, clock and optional Wikipedia tools with visible results
+- [ ] Authenticated custom tools
 - [ ] Multiple workflow projects
 - [ ] Authenticated hosted execution
 
@@ -249,6 +265,6 @@ Released under the [MIT License](LICENSE).
 
 <div align="center">
 
-Maintained by [Chandrashekhar Ahirwar](https://github.com/chandrashekharahirwar) · AgentForge v2.0.0
+Maintained by [Chandrashekhar Ahirwar](https://github.com/chandrashekharahirwar) · AgentForge v3.0.0
 
 </div>

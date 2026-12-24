@@ -17,3 +17,41 @@
 [hidden]{display:none!important}
 @media(max-width:700px){.playground-view{padding:12px}.playground-head{align-items:flex-start}.playground-head h2{font-size:18px}.play-mode{font-size:10px}.playground-controls{flex-wrap:wrap}.playground-controls select{max-width:none}.play-messages{min-height:160px}.tabs{overflow-x:auto}.tab{flex-shrink:0}}
 @media(prefers-reduced-motion:reduce){.graph-node.running,.stream-cursor,.edge-running{animation:none!important}}
+
+/* Hosted AI and tool activity */
+.button.online-btn,.model-panel,.play-mode{background:#272039;border:1px solid #534275;color:#cdbbff;cursor:pointer}
+.button.online-btn:hover,.model-panel:hover,.play-mode:hover{background:#33284c;border-color:#9273d3}
+.online-btn.enabled,.model-panel.enabled,.play-mode.enabled{background:#142e2b;border-color:#275d53;color:#86e2c8}
+.model-panel,.provider-card{display:flex;align-items:center;gap:11px;border-radius:10px;width:100%;padding:12px;text-align:left;margin:0 0 17px}
+.model-panel span,.provider-card>div{flex:1;min-width:0}
+.model-panel strong,.provider-card strong{font-size:13px;display:block}
+.model-panel small,.provider-card small{font-size:11px;display:block;color:#b4adca;margin-top:3px;line-height:1.4}
+.model-panel svg:last-child,.tool-result:not([open]) summary svg:last-child{transform:rotate(90deg)}
+.provider-card{background:#1e2332;border:1px solid #373f5a}
+#modalBody .privacy-note{padding:11px 14px;border-left:2px solid #cda96f;color:#d6cbb8;background:#30291f66}
+#onlineBtn span:first-child{display:flex}
+.play-tools{font-size:12px;color:#aaaac3}
+.play-form textarea{font:14px/1.5 'DM Sans',system-ui,sans-serif}
+.play-form:focus-within{border-color:#8362c4}
+.play-message .tool-result,.play-message .tool-pending{margin:8px 0}
+.tool-results{display:grid;gap:6px;min-width:0}
+.tool-result,.tool-pending{flex-shrink:0;font-size:12px;color:#a4abbc;border:1px solid #32364a;background:#1c1f2a;border-radius:8px;min-width:0}
+.tool-result summary,.tool-pending{display:flex;align-items:center;gap:8px;padding:8px 10px;min-width:0}
+.tool-result summary{cursor:pointer;list-style:none}
+.tool-result summary svg{flex-shrink:0}
+.tool-result summary svg:first-child{color:#62d8b5}
+.tool-result.failed summary svg:first-child{color:#f79f95}
+.tool-result strong{color:#d8dbe8;font-size:12px}
+.tool-result summary span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tool-result pre,.play-message .tool-result pre{font:12px/1.6 ui-monospace,monospace;padding:10px 13px;margin:0;border-top:1px solid #32364a;white-space:pre-wrap;overflow-wrap:anywhere;color:#cbd1dd}
+.result-block,.log-row{flex-shrink:0}
+.run-suffix{margin-left:-4px}
+.header-right,.workspace-label{min-width:0}
+.studio-bar .tabs{min-width:0;overflow-x:auto;scrollbar-width:none}
+.studio-bar .tab{flex:none;white-space:nowrap}
+@media(max-width:1280px){.header-right .save-status{display:none}}
+@media(max-width:1030px){.topbar .workspace-label,.topbar .header-divider{display:none}.studio-bar .tabs{gap:12px}.tab svg{display:none}}
+@media(max-width:850px){.workspace:has(#playgroundView:not([hidden])) .right-panel,.workspace:has(#historyView:not([hidden])) .right-panel{display:none}.studio-bar .studio-actions{display:none}.workspace:has(#playgroundView:not([hidden])){grid-template-columns:minmax(0,1fr)}.workspace:has(#playgroundView:not([hidden])) .left-panel{display:none}}
+@media(max-width:685px){.header-right .ghost{font-size:0;gap:0;padding:7px}.header-right .ghost svg{width:17px;height:17px}.run-suffix{display:none}.topbar{gap:6px;padding:0 8px}.brand{font-size:16px;gap:6px}.button.online-btn{padding:6px 8px;font-size:12px;gap:4px}.console-actions .icon-button{width:24px}.console-head{gap:4px}.console .tabs{gap:8px}.console-head .tab{white-space:nowrap}.console-head .tab .count{display:none}.playground-head{flex-wrap:wrap}.playground-controls select{width:120px}.play-form textarea{font-size:16px}}
+@media(max-width:500px){.brand strong{display:none}.header-right .primary{padding:7px}.header-right{gap:4px}.button.online-btn{font-size:11px}.studio-bar .tabs{gap:12px}.studio-bar .tab .count{display:none}.studio-bar .tab{gap:0}.studio-bar .tab svg{display:none}.console .run-status{display:none}.console .tab{font-size:11px;gap:0}.console-head{padding:0 5px}.console-actions{gap:0}.canvas-toolbar .vertical-line{margin:0 3px}.playground-view{gap:10px}}
+@media(max-width:350px){#onlineBtn span:first-child,.header-right .primary svg{display:none}.studio-bar .tabs{gap:8px}.studio-bar .tab{font-size:10px}}
