@@ -27,7 +27,7 @@ The editor starts in simulated demo mode. You can try an online model on the hos
 ## Online trial
 
 1. Open [AgentForge on Vercel](https://agentforge-black.vercel.app/). Choose **Templates → Tool assistant** if you have an existing workflow.
-2. Click **Try online AI**, review the privacy notice and select **Enable online AI**.
+2. To try the local demonstration, click **Run workflow**. For model-driven responses, choose **Try online AI → Connect OpenRouter**, sign in, and review the temporary key permissions on OpenRouter. You return to the editor after approval.
 3. Click **Run workflow**. The sample asks the model to calculate 137 × 29 and check the time in Bhopal. Expand each tool result or open **Logs** to see what actually ran.
 4. To try your own prompt, open **Playground**. Select the AI Agent node in the editor to change its tool permissions.
 
@@ -44,9 +44,13 @@ flowchart LR
 The model chooses the tools for each question. A single agent invocation allows up to three tool calls across at most four model rounds. Tool sets are **off**, **math + clock**, and **math + clock + Wikipedia**. Math supports two operands and one basic operation at a time. The clock uses IANA time zones. Wikipedia requires an extra confirmation and receives the search topic. No automatic tool can run code, make arbitrary HTTP requests, or write to external services.
 
 > [!IMPORTANT]
-> Trial use only. The hosted route uses [NVIDIA Nemotron 3.5 Lightning Free](https://vercel.com/ai-gateway/models/nvidia/nemotron-3.5-lightning-free) through Vercel AI Gateway. NVIDIA logs prompts and replies for model improvement. Use only public information. Requests can include system instructions, upstream results, recalled memory and recent conversation context. Online mode is opt-in per page session. Reload to return to the saved mode. Switching modes clears the Playground chat.
+> The online option connects your own [OpenRouter account using OAuth PKCE](https://openrouter.ai/docs/guides/overview/auth/oauth). AgentForge requests a one-hour key expiry that you can review on OpenRouter. It keeps the returned key in page memory and sends it only to OpenRouter. The temporary sign-in verifier is stored in session storage until the callback. Reload or disconnect to forget the key in this tab. Revoke issued keys in [OpenRouter settings](https://openrouter.ai/keys).
 
-The server checks current endpoint prices before it submits a prompt and stops if it cannot verify zero token rates. It never substitutes a paid model. Availability depends on provider capacity, eligibility and quota. Online trial requests are limited to 24,000 prompt characters, 4,000 instruction characters and a 90-second time limit. The editor allows six online agent nodes per run.
+The client requests only [OpenRouter Free](https://openrouter.ai/docs/guides/routing/routers/free-router), with zero price caps for prompts, completions and per-request fees. The router can select different free providers between requests. Provider availability, tool support and free account quotas vary. There is no automatic fallback to paid models. Each agent is limited to 24,000 prompt characters, 4,000 instruction characters and a 90-second timeout. Online workflows accept up to six agents.
+
+Use public information for online runs. OpenRouter and the selected model provider receive agent instructions, input and tool results, including any recalled context. Providers may retain this data. Enabling the optional Wikipedia tool sends queries to Wikipedia after confirmation. Switching modes clears Playground history.
+
+**Without signing in**, the sample still runs calculator and India-time tools on your device, using simple input rules. Demo results are labeled and do not call an AI model.
 
 ## Features
 
@@ -70,7 +74,7 @@ The server checks current endpoint prices before it submits a prompt and stops i
 |---|---|
 | Input | Supplies initial text to the workflow. |
 | Prompt | Substitutes incoming data into a template using `{{input}}`. |
-| AI Agent | Streams model output and supports tool selection in hosted online mode. Demo mode emits labeled simulated output. |
+| AI Agent | Streams model output and supports tool selection in OpenRouter mode. Demo mode emits labeled simulated output. |
 | Condition | Routes execution to a true or false branch based on text matching. |
 | Transform | Applies uppercase, lowercase, trim, or prefix operations. |
 | Memory | Recall, append, or recall and append named context. |
@@ -102,7 +106,7 @@ Open **Templates** to try four new workflows:
 - **Web research**: retrieve key-free Wikipedia search results and pass them to an agent.
 - **API explorer**: query the public GitHub repository API directly and extract its full name.
 
-Use the **Playground** tab to test the selected AI Agent with chat context. Demo-mode responses are simulated and explicitly labeled. On the local server, Ollama and OpenAI-compatible chat responses stream through an NDJSON proxy. Remote custom JSON endpoints remain supported, without token streaming.
+Use **Playground** to test a single AI Agent. Demo mode uses local tool rules or labeled simulated output. On the local server, Ollama and OpenAI-compatible chat responses stream through an NDJSON proxy. Remote custom JSON endpoints remain supported, without token streaming.
 
 ### Search and API tools
 
@@ -131,7 +135,7 @@ Memory and run history stay in browser storage; memory is limited to 40 keys, 12
 
 ## Local AI with Ollama
 
-Ollama lets you run a downloaded text model on your machine. No paid model API key is required for a local model. Local Ollama runs on your own computer. The hosted trial is a separate provider. Automatic tool calling is currently available in hosted online mode.
+Ollama lets you run a downloaded text model on your machine. No paid model API key is required for a local model. Local Ollama runs on your own computer. OpenRouter is a separate, optional provider. Automatic tool calling is currently available in OpenRouter mode.
 
 1. Install [Ollama](https://ollama.com/download) for your operating system.
 2. Download a lightweight model (internet access and sufficient disk space are required):
@@ -188,7 +192,7 @@ npm start
 5. Run the workflow.
 
 > [!IMPORTANT]
-> API keys stay in the server process, not in browser storage or source files. The included server binds to loopback for local use; do not expose it publicly without authentication, authorization, rate limits, and proper secret management.
+> Ollama, Brave and OpenAI-compatible server credentials stay on the local server. The separate OpenRouter connection uses a user-authorized, in-memory key. The included server binds to loopback for local use; do not expose it publicly without authentication, authorization, rate limits, and proper secret management.
 
 ## Architecture
 
@@ -198,11 +202,9 @@ AgentForge/
 │   ├── index.html       # Visual workspace
 │   ├── style.css        # Responsive dark theme
 │   ├── app.js           # Editor, state and API adapter
-│   ├── online.js        # Hosted streaming client
+│   ├── online.js        # OAuth, streaming and tool loop
 │   ├── engine.js        # Graph validation and execution
 │   └── tools.js         # Wikipedia search and CORS HTTP tools
-├── api/agent.mjs        # Same-origin Vercel Function
-├── lib/online.mjs       # Pricing guard, model loop and tool execution
 ├── tests/
 │   ├── engine.test.js   # Graph executor tests
 │   ├── providers.test.js # Model adapter tests
@@ -226,15 +228,13 @@ npm run check
 npm test
 ```
 
-The test suite uses mock providers and needs no tokens or external network. It covers the hosted agent loop, pricing guard, request limits, tool allowlist, cancellation, streaming, demo execution, conditional routing, transformations, live model adapters, invalid ports, duplicate edges, cycles, and missing input or provider errors. Adapter tests verify key-free Ollama inference, model discovery, cloud-model refusal, and OpenAI configuration with mocked HTTP responses.
+The test suite uses mock providers and needs no tokens or external network. It covers the online agent loop, OAuth state checks, free routing, tool allowlist, cancellation, streaming, demo execution, conditional routing, transformations, live model adapters, invalid ports, duplicate edges, cycles, and missing input or provider errors. Adapter tests verify key-free Ollama inference, model discovery, cloud-model refusal, and OpenAI configuration with mocked HTTP responses.
 
 ### Deployment
 
-Deploy the repository root to Vercel using the Other preset and [vercel.json](vercel.json). The frontend is served from `dist/`. Keep `api/agent.mjs`, `lib/online.mjs` and `package.json` with the project. Serving only `dist/` does not include online AI.
+Deploy the repository root to Vercel using the Other preset and [vercel.json](vercel.json). The frontend is served from `dist/` without a build step. The online connection uses HTTPS and communicates directly with OpenRouter. No shared model credentials or hosted inference proxy are needed. A Git integration is required for automatic redeployment on push.
 
-The hosted function uses Vercel project OIDC to access AI Gateway. No API key belongs in the browser or repository. A fork needs access to that model through its own Vercel team. If free access is unavailable, demo and local modes remain usable.
-
-This public trial uses same-origin checks, input bounds, and best-effort per-instance throttling (10 requests/minute per IP and six active requests per instance). These limits do not provide authentication or a global quota. Before scaling beyond a portfolio trial, configure authentication and shared rate limiting. Vercel hosting limits still apply. A Git integration is required for automatic redeployment on push.
+For local development, use `npm start` to serve the studio and optional Ollama, Brave and OpenAI-compatible routes. The local server binds to loopback. Never publish server credentials or place them in a workflow.
 
 ## Roadmap
 

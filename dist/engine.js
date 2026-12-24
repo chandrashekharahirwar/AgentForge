@@ -1,3 +1,4 @@
+import {demoTools} from './online.js';
 /** AgentForge — dependency-free directed workflow executor. */
 export const TYPES = {
   input: { label:'Input', category:'Core', icon:'play', color:'emerald', description:'Start a workflow with user input.', defaults:{prompt:'Explain a concept in three short points.'} },
@@ -86,13 +87,14 @@ export async function execute(graph,{input,mode='demo',agent,search,api,memory={
       if(n.type==='input')result=input??c.prompt??'';
       else if(n.type==='prompt')result=str(c.template).replaceAll('{{input}}',received);
       else if(n.type==='agent'){
+        const onTool=tool=>{
+          const entry={id,status:'tool',tool,time:new Date().toISOString()};events.push(entry);onEvent(entry);
+        };
         if(mode==='live'){
           if(!agent)throw Error('No live model provider configured.');
-          result=await agent({model:c.model,tools:c.tools||'off',onTool:tool=>{
-            const entry={id,status:'tool',tool,time:new Date().toISOString()};events.push(entry);onEvent(entry);
-          },ollamaModel:c.ollamaModel,system:c.system,prompt:received,temperature:Number(c.temperature)||0,signal,onDelta:delta=>onChunk({id,delta:String(delta)})});
+          result=await agent({model:c.model,tools:c.tools||'off',onTool,ollamaModel:c.ollamaModel,system:c.system,prompt:received,temperature:Number(c.temperature)||0,signal,onDelta:delta=>onChunk({id,delta:String(delta)})});
         }else{
-          result=demoResponse(received);
+          result=(demoStreaming&&await demoTools({prompt:received,tools:c.tools,signal,onTool}))||demoResponse(received);
           if(demoStreaming){for(const piece of result.match(/.{1,40}|\n/gs)||[]){if(signal?.aborted)throw Error('Run cancelled.');onChunk({id,delta:piece});await new Promise(r=>setTimeout(r,12))}}
         }
       }else if(n.type==='condition'){

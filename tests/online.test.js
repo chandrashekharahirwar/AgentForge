@@ -1,11 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {MODEL,runOnline,verifyFreeModel} from '../lib/online.mjs';
-import {onlineAgent} from '../dist/online.js';
+import {MODEL,runOnline,onlineAgent,authorizationUrl,finishAuthorization,disconnect,connected,demoTools} from '../dist/online.js';
 import {template,execute} from '../dist/engine.js';
-import {POST} from '../api/agent.mjs';
-
-const endpoint = {provider_name:'nvidia',pricing:{prompt:'0',completion:'0',internal_reasoning:'0',discount:0}};
 const input = {system:'Be concise.',prompt:'Multiply 137 by 29.',tools:'math + clock'};
 const frames = records => new Response(records.map(r=>'data: '+JSON.stringify({choices:[{delta:r}]})+'\n\n').join('')+'data: [DONE]\n\n');
 const call = (name,args,index=0) => ({index,id:'tool-'+index,type:'function',function:{name,arguments:JSON.stringify(args)}});
@@ -14,8 +10,7 @@ const result = () => frames([{content:'3,'},{content:'973'}]);
 async function simulate(rounds,options={},body=input) {
   const events=[],posts=[];
   const fetchImpl = async(url,request)=>{
-    if (url.endsWith('/endpoints')) return Response.json({data:{endpoints:[endpoint]}});
-    assert.equal(url,'https://ai-gateway.vercel.sh/v1/chat/completions');
+    assert.equal(url,'https://openrouter.ai/api/v1/chat/completions');
     assert.equal(request.headers.Authorization,'Bearer mock-identity');
     posts.push(JSON.parse(request.body));
     return rounds.shift();
@@ -32,13 +27,13 @@ test('online uses a pinned model and discards reasoning and arbitrary request op
   assert.equal(posts[0].tools,undefined);
   assert.deepEqual(events,[{delta:'Answer'},{done:true,model:MODEL,toolCount:0}]);
 });
-test('free model gate fails closed for missing or nonzero pricing, including cached tokens',async()=>{
-  for(const pricing of [{},{prompt:'0',completion:null},{prompt:1,completion:0},{prompt:'0',completion:'0',input_cache_read:'0.002'}]){
-    await assert.rejects(verifyFreeModel({fetchImpl:async()=>Response.json({endpoints:[{...endpoint,pricing}]})}),/No paid/);
+test('all rounds require zero prices, fixed model and no provider fallback list',async()=>{
+  const {posts}=await simulate([frames([{tool_calls:[math]}]),result()]);
+  for(const body of posts){
+    assert.equal(body.model,'openrouter/free');
+    assert.deepEqual(body.provider.max_price,{prompt:0,completion:0,request:0});
+    assert.equal(body.models,undefined);
   }
-  let calls=0;
-  await assert.rejects(runOnline(input,{token:'mock',fetchImpl:async()=>{calls++;return new Response(null,{status:404})}}),/pricing/);
-  assert.equal(calls,1);
 });
 test('fragmented tool call is applied to the next model turn',async()=>{
   const request=frames([{tool_calls:[{index:0,id:'t',function:{name:'calculate',arguments:'{"left":137,'}}]},
@@ -83,15 +78,6 @@ test('provider failure does not leak upstream details or simulate a reply',async
   await assert.rejects(simulate([new Response('data: {"choices":[]}\n\n')]),/Incomplete/);
   await assert.rejects(simulate([frames([{content:'x'}])],{signal:AbortSignal.abort()}),{name:'AbortError'});
 });
-test('Playground and workflow online client only sends input to same origin and streams UTF-8',async()=>{
-  let trace;const chunks=[];
-  const value=await onlineAgent({...input,model:'ignored',onTool:t=>trace=t,onDelta:t=>chunks.push(t)},async(url,req)=>{
-    assert.equal(url,'/api/agent');assert.equal(JSON.parse(req.body).model,undefined);
-    const data=new TextEncoder().encode('{"tool":{"name":"calculate"}}\n{"delta":"उत्तर"}\n{"done":true}');
-    return new Response(new ReadableStream({start(c){for(const byte of data)c.enqueue(Uint8Array.of(byte));c.close()}}),{headers:{'Content-Type':'application/x-ndjson'}});
-  });
-  assert.equal(trace.name,'calculate');assert.equal(value,'उत्तर');assert.deepEqual(chunks,[value]);
-});
 test('workflow history includes trace events without changing output',async()=>{
   const graph=template('autonomous');
   const r=await execute(graph,{mode:'live',agent:async args=>{
@@ -100,10 +86,56 @@ test('workflow history includes trace events without changing output',async()=>{
   assert.equal(r.outputs[0].value,'Answer');
   assert.equal(r.events.find(e=>e.status==='tool').tool.result,'3973');
 });
-test('same-origin API rejects cross-site, malformed and oversized requests before model access',async()=>{
-  const make=(origin,body,kind='application/json')=>new Request('https://studio.example/api/agent',{method:'POST',headers:{origin,'content-type':kind},body});
-  assert.equal((await POST(make('https://another.example','{}'))).status,403);
-  assert.equal((await POST(make('https://studio.example','{}','text/plain'))).status,415);
-  assert.equal((await POST(make('https://studio.example','{}'))).status,400);
-  assert.equal((await POST(make('https://studio.example','x'.repeat(120001)))).status,413);
+function newStorage() {
+  const bag = new Map();
+  return {bag,setItem:(k,v)=>bag.set(k,v),getItem:k=>bag.get(k),removeItem:k=>bag.delete(k)};
+}
+test('OAuth connection uses one-time state, a verifier, expiry and a clean callback URL',async()=>{
+  const store=newStorage();
+  const url=new URL(await authorizationUrl('https://studio.example/?keep=private#hash',store,'playground'));
+  assert.equal(url.origin,'https://openrouter.ai');
+  assert.equal(url.searchParams.get('callback_url'),'https://studio.example/');
+  assert.equal(url.searchParams.get('code_challenge_method'),'S256');
+  assert.equal(url.searchParams.get('expiration'),'1-hour');
+  const params = new URLSearchParams({code:'mock',state:url.searchParams.get('state')});
+  try{
+    const view=await finishAuthorization(params,store,async(endpoint,request)=>{
+      assert.equal(endpoint,'https://openrouter.ai/api/v1/auth/keys');
+      const body=JSON.parse(request.body);
+      assert.equal(body.code,'mock');
+      assert.equal(body.code_verifier.length,43);
+      assert.ok(!url.href.includes(body.code_verifier));
+      assert.equal(request.redirect,'error');
+      return Response.json({key:'mock-key'});
+    });
+    assert.equal(view,'playground');assert.equal(connected(),true);assert.equal(store.bag.size,0);
+    await assert.rejects(finishAuthorization(params,store),/expired/);
+    const chunks=[],tools=[];
+    let round=0;
+    const text=await onlineAgent({...input,onTool:t=>tools.push(t),onDelta:d=>chunks.push(d)},async(endpoint,request)=>{
+      assert.equal(endpoint,'https://openrouter.ai/api/v1/chat/completions');
+      assert.equal(request.headers.Authorization,'Bearer mock-key');
+      assert.equal(request.credentials,'omit');
+      if(!round++)return frames([{tool_calls:[math]}]);
+      const bytes=new TextEncoder().encode('data: {"choices":[{"delta":{"content":"उत्तर 3973"}}]}\n\ndata: [DONE]\n');
+      return new Response(new ReadableStream({start(c){for(const byte of bytes)c.enqueue(Uint8Array.of(byte));c.close()}}));
+    });
+    assert.equal(text,'उत्तर 3973');assert.deepEqual(chunks,[text]);assert.equal(tools[1].result,'137 * 29 = 3973');
+  }finally{disconnect()}
+  assert.equal(connected(),false);
+  await assert.rejects(onlineAgent(input),/Connect your OpenRouter/);
+});
+test('unmatched state cannot connect or submit a code',async()=>{
+  const store=newStorage();await authorizationUrl('https://studio.example/',store);
+  await assert.rejects(finishAuthorization(new URLSearchParams({state:'wrong',code:'test'}),store,()=>assert.fail('Unexpected network access')),/did not match/);
+  assert.equal(store.bag.size,0);
+  await assert.rejects(authorizationUrl('http://unsafe.example',store),/HTTPS/);
+});
+test('local demonstration runs the sample without credentials and clearly labels the output',async()=>{
+  const r=await execute(template('autonomous'),{demoStreaming:true});
+  assert.match(r.outputs[0].value,/no AI model called/);
+  assert.match(r.outputs[0].value,/3973/);
+  assert.match(r.outputs[0].value,/Asia\/(Kolkata|Calcutta)/);
+  assert.equal(r.events.filter(e=>e.tool?.status==='success').length,2);
+  assert.equal(await demoTools({prompt:'3 * 7',tools:'off'}),'');
 });

@@ -1,6 +1,6 @@
-import {onlineAgent} from './online.js';
+import {onlineAgent,authorizationUrl,finishAuthorization,connected,disconnect,demoTools,AgentError} from './online.js';
 const localHost = ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
-const hostedModel = 'Nemotron 3.5 Lightning';
+const hostedModel = 'OpenRouter Free';
 const toolSets = ['off','math + clock','math + clock + Wikipedia'];
 const toolName = name => ({calculate:'Calculator',current_time:'Clock',wikipedia:'Wikipedia'})[name] || 'Tool';
 import {TYPES,template,validate,execute,demoResponse,snapshotMemory} from './engine.js';
@@ -56,9 +56,9 @@ const d=TYPES[n.type],c=n.config;let fields=field('title','Node name',n.title);
 if(n.type==='input')fields+=field('prompt','Default input',c.prompt,'textarea',[],'Used when this workflow starts.');
 if(n.type==='prompt')fields+=field('template','Prompt template',c.template,'textarea',[],'Use {{input}} to reference the previous node.');
 if(n.type==='agent'){
-  if(!localHost && ['demo','online'].includes(opts.mode)){
-    fields+='<button class="model-panel '+(opts.mode==='online'?'enabled':'')+'" id="modelPanel">'+icon('spark',18)+'<span><strong>'+(opts.mode==='online'?hostedModel:'Try online AI')+'</strong><small>'+(opts.mode==='online'?'Live · change mode':'Enable real answers and tools')+'</small></span>'+icon('chevron',14)+'</button>';
-    fields+=field('tools','Agent tools',c.tools||'off','select',toolSets,'Online AI can choose up to 3 tool calls per response.');
+  if(['demo','online'].includes(opts.mode)){
+    fields+='<button class="model-panel '+(opts.mode==='online'?'enabled':'')+'" id="modelPanel">'+icon('spark',18)+'<span><strong>'+(opts.mode==='online'?hostedModel:'Try online AI')+'</strong><small>'+(opts.mode==='online'?'Live · change mode':'Connect OpenRouter Free')+'</small></span>'+icon('chevron',14)+'</button>';
+    fields+=field('tools','Agent tools',c.tools||'off','select',toolSets,'Up to 3 calls in online mode. Demo supports basic math and India time.');
   }else fields+=(opts.mode==='ollama'?field('ollamaModel','Ollama model',c.ollamaModel||opts.ollamaModel,'text',[],'Enter a model downloaded in Ollama.'):field('model','Model identifier',c.model,'text',[],'Use a model supported by your provider.'));
   fields+=field('system','System instructions',c.system,'textarea')+field('temperature','Temperature',c.temperature,'range',[],'Lower is more focused; higher is more creative.');
 }
@@ -77,26 +77,44 @@ $('inspector').innerHTML='<div class="node-overview">'+nodeIcon(n.type)+'<div><s
  $('deleteNode').onclick=()=>deleteSelected();$('duplicateNode').onclick=()=>pushChange(()=>{let id=crypto.randomUUID?.()||'node-'+Date.now();graph.nodes.push({...copy(n),id,x:n.x+35,y:n.y+35,title:n.title+' copy'});selected=id})
 }
 function deleteSelected(){if(!selected)return;const id=selected;pushChange(()=>{graph.edges=graph.edges.filter(e=>e.from!==id&&e.to!==id);graph.nodes=graph.nodes.filter(n=>n.id!==id);selected=null});cancelConnect()}
-function render(){ $('workflowName').textContent=graph.name||'Untitled workflow';$('canvasName').textContent=graph.name||'Untitled workflow';$('nodeCount').textContent=graph.nodes.length+' node'+(graph.nodes.length===1?'':'s');$('onlineBtn').hidden=localHost;$('onlineBtn').classList.toggle('enabled',opts.mode==='online');$('onlineLabel').textContent=opts.mode==='online'?'AI online':'Try online AI';$('modeLabel').textContent=opts.mode==='online'?hostedModel+' · Online':opts.mode==='ollama'?'Ollama · local AI':opts.mode==='live'?'Live model mode':'Demo mode';$('historyCount').textContent=history.length;renderNodes();renderInspector();updateButtons();if(activeView==='history')renderHistory();if(activeView==='playground')renderPlayground();$('memoryCount').textContent=Object.keys(memory).length;}
+function render(){ $('workflowName').textContent=graph.name||'Untitled workflow';$('canvasName').textContent=graph.name||'Untitled workflow';$('nodeCount').textContent=graph.nodes.length+' node'+(graph.nodes.length===1?'':'s');$('onlineBtn').classList.toggle('enabled',opts.mode==='online');$('onlineLabel').textContent=opts.mode==='online'?'AI online':'Try online AI';$('modeLabel').textContent=opts.mode==='online'?hostedModel+' · Online':opts.mode==='ollama'?'Ollama · local AI':opts.mode==='live'?'Live model mode':'Demo mode';$('historyCount').textContent=history.length;renderNodes();renderInspector();updateButtons();if(activeView==='history')renderHistory();if(activeView==='playground')renderPlayground();$('memoryCount').textContent=Object.keys(memory).length;}
 function openModal(title,content){$('modalTitle').textContent=title;$('modalBody').innerHTML=content;$('modal').hidden=false;icons($('modal'));requestAnimationFrame(()=>$('modal').querySelector('input,button:not([data-close-modal])')?.focus())}
 function closeModal(){$('modal').hidden=true}
 function confirmModal(title,message,onConfirm){openModal(title,'<p>'+esc(message)+'</p><div class="modal-actions"><button class="button ghost" data-close-modal>Cancel</button><button class="button primary" id="confirmAction">Continue</button></div>');$('confirmAction').onclick=()=>{closeModal();onConfirm()}}
 function changeTemplate(name){const swap=()=>{if(pushChange(()=>{graph=template(name);chat=[];selected=graph.nodes.find(n=>n.type==='agent')?.id||null;events=[];outputs=[];runError='';status='Ready'})){setView('editor');renderConsole();requestAnimationFrame(fit);toast('Workflow loaded')}};closeModal();if(graph.nodes.length)confirmModal('Replace workflow?','This will replace the canvas. You can undo it afterward.',swap);else swap()}
 function openMemory(){openModal('Workflow memory','<p>Memory is stored only in this browser. Workflows can recall it by key.</p><div class="memory-list">'+(Object.entries(memory).map(([key,entries],i)=>'<details class="memory-item"><summary>'+esc(key)+' <span class="count">'+entries.length+'</span></summary><div>'+entries.map(x=>'<pre>'+esc(x)+'</pre>').join('')+'</div><button class="button ghost danger" data-memory-delete="'+i+'">Delete key</button></details>').join('')||'<p>No saved memory yet. Try the Memory assistant template.</p>')+'</div><div class="modal-actions"><button class="button ghost" data-close-modal>Close</button><button class="button ghost danger" id="clearMemory">Clear all</button></div>');all('[data-memory-delete]').forEach(b=>b.onclick=()=>{if(runController)return toast('Stop the current run first.');const key=Object.keys(memory)[Number(b.dataset.memoryDelete)];delete memory[key];save('agentforge-memory-v2',memory);render();openMemory()});$('clearMemory').onclick=()=>{if(runController)return toast('Stop the current run first.');confirmModal('Clear memory?','This deletes all remembered context in this browser.',()=>{memory={};save('agentforge-memory-v2',memory);render();toast('Memory cleared')})}}
 function onlineSettings(){
- if(localHost)return settings();
+ 
  if(runController||playController)return toast('Stop the active run before changing providers.');
- if(opts.mode==='online'){
-   openModal('Online AI is on','<p>Using NVIDIA Nemotron 3.5 Lightning Free for this tab. Reloading returns to your saved mode.</p><p>NVIDIA logs prompts and replies. Keep private data out of requests.</p><div class="modal-actions"><button class="button ghost" data-close-modal>Close</button><button class="button primary" id="disableOnline">Use demo mode</button></div>');
-   $('disableOnline').onclick=()=>{opts.mode='demo';chat=[];closeModal();render();toast('Switched to demo mode')};
+ if(connected()){
+   openModal('Online AI is on','<p>Connected to OpenRouter Free for this tab. The model may change between requests.</p><p>Disconnecting clears this tab’s key and chat. You can revoke the key in <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">OpenRouter settings</a>.</p><div class="modal-actions"><button class="button ghost" data-close-modal>Close</button><button class="button primary" id="disableOnline">Disconnect</button></div>');
+   $('disableOnline').onclick=()=>{disconnect();opts.mode='demo';chat=[];closeModal();render();toast('Disconnected. Demo mode is on.')};
    return;
  }
- openModal('Enable online AI?','<div class="provider-card">'+nodeIcon('agent')+'<div><strong>'+hostedModel+' Free</strong><small>Via Vercel AI Gateway · Trial use</small></div></div><p>Ask questions in Playground or run your workflow with a real model. The agent can use up to three tools per answer.</p><p class="privacy-note"><strong>Use public information only.</strong> NVIDIA logs prompts and replies for model improvement. Requests include agent instructions, current chat context, and any connected workflow data, including recalled memory. Wikipedia receives queries if you enable search.</p><p>Online mode lasts until you reload. Switching modes clears the Playground chat. No paid fallback.</p><div class="modal-actions"><button class="button ghost" data-close-modal>Cancel</button><button class="button primary" id="enableOnline">'+icon('spark')+' Enable online AI</button></div>');
- $('enableOnline').onclick=()=>{opts.mode='online';chat=[];closeModal();render();toast('Online AI enabled for this tab')};
+ openModal('Connect online AI','<div class="provider-card">'+nodeIcon('agent')+'<div><strong>OpenRouter Free</strong><small>Free models only · No paid fallback</small></div></div><p>Sign in to OpenRouter and approve a temporary key for AgentForge. We suggest a one-hour expiry. The key stays in this tab’s memory and is cleared on reload. Model availability and account limits vary.</p><p class="privacy-note"><strong>Use public information only.</strong> OpenRouter and its selected provider receive your prompts, agent instructions, tool results and any recalled context. Providers may retain this data. Wikipedia receives search terms only when enabled.</p><p>Connecting reloads the page and clears the Playground chat. The workflow stays in this browser.</p><div class="modal-actions"><button class="button ghost" data-close-modal>Cancel</button><button class="button primary" id="enableOnline">'+icon('link')+' Connect OpenRouter</button></div>');
+ $('enableOnline').onclick=async()=>{
+   if(!save('agentforge-workflow-v1',graph))return toast('Save or export your workflow before leaving.');
+   try{location.assign(await authorizationUrl(location.href,sessionStorage,activeView))}
+   catch{toast('Enable browser storage and HTTPS to connect.')}
+ };
+}
+async function finishConnection(){
+ const params=new URLSearchParams(location.search);
+ if(!params.has('code')&&!params.has('error'))return;
+ window.history.replaceState(null,'',location.pathname);
+ openModal('Connecting to OpenRouter','<p>Checking the connection for this tab…</p>');
+ try{
+   const view=await finishAuthorization(params,sessionStorage);
+   opts.mode='online';chat=[];closeModal();render();setView(view);
+   toast('Online AI connected for this tab');
+ }catch(error){
+   openModal('Connection incomplete','<p>'+esc(error instanceof AgentError?error.message:'Could not connect. Please try again.')+'</p><div class="modal-actions"><button class="button ghost" data-close-modal>Close</button><button class="button primary" id="retryConnection">Try again</button></div>');
+   $('retryConnection').onclick=onlineSettings;
+ }
 }
 $('onlineBtn').onclick=onlineSettings;
 $('playMode').onclick=onlineSettings;
-function openTemplates(){openModal('Workflow templates','<p>Start from a working example or a clean canvas.</p><button class="template-card" data-template="autonomous">'+nodeIcon('agent')+'<div><strong>Tool assistant</strong><span>Let online AI choose a calculator and clock.</span></div></button><button class="template-card" data-template="assistant">'+nodeIcon('agent')+'<div><strong>Research assistant</strong><span>Input → Prompt → AI Agent → Output</span></div></button><button class="template-card" data-template="classifier">'+nodeIcon('condition')+'<div><strong>Intent router</strong><span>Branch requests using a text condition.</span></div></button><button class="template-card" data-template="team">'+nodeIcon('merge')+'<div><strong>Multi-agent team</strong><span>Two perspectives, one synthesized answer.</span></div></button><button class="template-card" data-template="memory">'+nodeIcon('memory')+'<div><strong>Memory assistant</strong><span>Recall and remember conversation context.</span></div></button><button class="template-card" data-template="research">'+nodeIcon('search')+'<div><strong>Web research</strong><span>Retrieve sources, then summarize.</span></div></button><button class="template-card" data-template="api">'+nodeIcon('api')+'<div><strong>API explorer</strong><span>Fetch GitHub repository data.</span></div></button><button class="template-card" data-template="blank">'+nodeIcon('input')+'<div><strong>Blank workflow</strong><span>Build from scratch.</span></div></button>');all('[data-template]').forEach(b=>b.onclick=()=>changeTemplate(b.dataset.template))}
+function openTemplates(){openModal('Workflow templates','<p>Start from a working example or a clean canvas.</p><button class="template-card" data-template="autonomous">'+nodeIcon('agent')+'<div><strong>Tool assistant</strong><span>Try a calculator and clock with or without AI.</span></div></button><button class="template-card" data-template="assistant">'+nodeIcon('agent')+'<div><strong>Research assistant</strong><span>Input → Prompt → AI Agent → Output</span></div></button><button class="template-card" data-template="classifier">'+nodeIcon('condition')+'<div><strong>Intent router</strong><span>Branch requests using a text condition.</span></div></button><button class="template-card" data-template="team">'+nodeIcon('merge')+'<div><strong>Multi-agent team</strong><span>Two perspectives, one synthesized answer.</span></div></button><button class="template-card" data-template="memory">'+nodeIcon('memory')+'<div><strong>Memory assistant</strong><span>Recall and remember conversation context.</span></div></button><button class="template-card" data-template="research">'+nodeIcon('search')+'<div><strong>Web research</strong><span>Retrieve sources, then summarize.</span></div></button><button class="template-card" data-template="api">'+nodeIcon('api')+'<div><strong>API explorer</strong><span>Fetch GitHub repository data.</span></div></button><button class="template-card" data-template="blank">'+nodeIcon('input')+'<div><strong>Blank workflow</strong><span>Build from scratch.</span></div></button>');all('[data-template]').forEach(b=>b.onclick=()=>changeTemplate(b.dataset.template))}
 function traceHTML(tool){
  const label=toolName(tool.name);
  if(tool.status==='running')return '<div class="tool-pending">'+icon('settings',13)+' Using '+esc(label)+'…</div>';
@@ -164,9 +182,9 @@ function renderPlayground(){
  $('playTools').hidden=!active||opts.mode!=='online';
  $('playTools').textContent='Agent tools · '+(active?.config.tools||'off');
  $('playMode').classList.toggle('enabled',opts.mode==='online');
- $('playMode').textContent=opts.mode==='online'?'Online · Nemotron':opts.mode==='demo'?(localHost?'Demo · settings':'Demo · Try online AI'):opts.mode==='ollama'?'Local Ollama':'Live provider';
+ $('playMode').textContent=opts.mode==='online'?'Online · OpenRouter':opts.mode==='demo'?'Demo · Try online AI':opts.mode==='ollama'?'Local Ollama':'Live provider';
  $('playSend').disabled=!agents.length&&!playController;select.disabled=!!playController;$('playClear').disabled=!!playController;
- const box=$('playMessages');box.innerHTML=chat.length?chat.map(m=>'<div class="play-message '+m.role+'"><span class="message-avatar">'+icon(m.role==='user'?'text':'spark',17)+'</span><div><strong>'+esc(m.name)+'</strong>'+(m.traces||[]).map(traceHTML).join('')+'<pre>'+esc(m.text)+(m.streaming?'<span class="stream-cursor">▍</span>':'')+'</pre></div></div>').join(''):'<div class="play-welcome">'+icon('spark',40)+'<h3>Start a conversation</h3><p>'+(agents.length?'Send a message to test your agent’s configured instructions.':'Add an AI Agent node to your workflow first.')+'</p></div>';box.scrollTop=box.scrollHeight;
+ const box=$('playMessages');box.innerHTML=chat.length?chat.map(m=>'<div class="play-message '+m.role+'"><span class="message-avatar">'+icon(m.role==='user'?'text':'spark',17)+'</span><div><strong>'+esc(m.name)+'</strong>'+(m.traces||[]).map(traceHTML).join('')+'<pre>'+esc(m.text)+(m.streaming?'<span class="stream-cursor">▍</span>':'')+'</pre></div></div>').join(''):'<div class="play-welcome">'+icon('spark',40)+'<h3>Start a conversation</h3><p>'+(agents.length?'Send a message to try the selected agent.':'Add an AI Agent node to your workflow first.')+'</p></div>';box.scrollTop=box.scrollHeight;
 }
 $('playAgent').onchange=()=>{renderPlayground()};
 async function playSend(e,approved=false){
@@ -178,7 +196,9 @@ async function playSend(e,approved=false){
  const meta={agentId:node.id,mode:connection.mode};chat.push({...meta,role:'user',name:'You',text});const reply={...meta,role:'assistant',name:node.title,text:'',streaming:true,traces:[]};chat.push(reply);if(chat.length>40)chat=chat.slice(-40);
  $('playInput').value='';playController=new AbortController();$('playStatus').textContent='Generating…';$('playSend').innerHTML=icon('stop')+' Stop';renderPlayground();
  const prompt=context?'Conversation so far:\n'+context+'\n\nCurrent user message:\n'+text:text;
- try{if(connection.mode==='demo'){for(const delta of demoResponse(prompt).match(/.{1,40}/gs)||[]){if(playController.signal.aborted)throw Error('Cancelled');reply.text+=delta;renderPlayground();await new Promise(r=>setTimeout(r,15))}}else{const result=await provider({...config,prompt,signal:playController.signal,onTool:t=>{reply.traces[t.step-1]=t;$('playStatus').textContent=t.status==='running'?'Using '+toolName(t.name)+'…':'Generating…';renderPlayground()},onDelta:delta=>{reply.text+=delta;renderPlayground()}},connection);reply.text=result}
+ try{if(connection.mode==='demo'){
+ const localResult=await demoTools({prompt:text,tools:config.tools,signal:playController.signal,onTool:t=>{reply.traces[t.step-1]=t;renderPlayground()}});
+ for(const delta of (localResult||demoResponse(prompt)).match(/.{1,40}/gs)||[]){if(playController.signal.aborted)throw Error('Cancelled');reply.text+=delta;renderPlayground();await new Promise(r=>setTimeout(r,15))}}else{const result=await provider({...config,prompt,signal:playController.signal,onTool:t=>{reply.traces[t.step-1]=t;$('playStatus').textContent=t.status==='running'?'Using '+toolName(t.name)+'…':'Generating…';renderPlayground()},onDelta:delta=>{reply.text+=delta;renderPlayground()}},connection);reply.text=result}
  $('playStatus').textContent='Complete'}catch(err){reply.error=true;reply.text+=(reply.text?'\n\n':'')+(playController.signal.aborted?'[Cancelled]':'Error: '+err.message);$('playStatus').textContent=playController.signal.aborted?'Cancelled':'Failed'}
  finally{reply.streaming=false;playController=null;$('playSend').innerHTML=icon('play')+' Send';renderPlayground()}
 }
@@ -187,7 +207,7 @@ function settings(){
  if(playController||runController)return toast('Stop the current run before changing providers.');
  const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
  openModal('Model connection',
- '<p>Choose how AI Agent nodes generate responses. <strong>Ollama</strong> runs a downloaded model on your computer, without a cloud API key.</p>'+
+ '<p>Use the top bar for OpenRouter Free. Saving these settings disconnects online AI.  <strong>Ollama</strong> runs a downloaded model on your computer, without a cloud API key.</p>'+
  (!local?'<button class="button online-btn full" id="onlineSettings">'+icon('spark')+' '+(opts.mode==='online'?'Online AI settings':'Try online AI')+'</button><div class="provider-note">For local AI, <a href="https://github.com/chandrashekharahirwar/AgentForge" target="_blank" rel="noopener">download AgentForge</a> and run npm start on your computer.</div>':'')+
  field('mode','Execution mode',opts.mode,'select',['demo','ollama','live'])+
  '<div id="providerFields">'+field('endpoint','Model API endpoint',opts.endpoint,'text',[],'Use the local AgentForge server endpoint.')+
@@ -218,7 +238,7 @@ function settings(){
    if(mode==='ollama'&&!local){toast('Run the downloaded app on localhost for Ollama mode.');return}
    const endpoint=$('field-endpoint').value.trim(),ollamaModel=$('field-defaultModel').value.trim()||'llama3.2:1b';
    if(mode!=='demo'){try{const url=new URL(endpoint);if(!['https:','http:'].includes(url.protocol)||(mode==='ollama'&&url.origin!==location.origin))throw Error()}catch{toast('Enter a valid local AgentForge API endpoint.');return}}
-   if(opts.mode!==mode||opts.endpoint!==endpoint)chat=[];opts={mode,endpoint,ollamaModel};save('agentforge-options-v1',opts);closeModal();render();toast('Settings saved')
+   if(opts.mode!==mode||opts.endpoint!==endpoint)chat=[];disconnect();opts={mode,endpoint,ollamaModel};save('agentforge-options-v1',opts);closeModal();render();toast('Settings saved')
  }
 }
 function exportGraph(){const blob=new Blob([JSON.stringify({...graph,version:1},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(graph.name||'workflow').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Workflow exported')}
@@ -233,4 +253,4 @@ $('cancelConnect').onclick=cancelConnect;$('deselectBtn').onclick=()=>{selected=
 $('modal').addEventListener('click',e=>{if(e.target.closest('[data-close-modal]'))closeModal()});
 document.addEventListener('keydown',e=>{const typing=e.target.matches('input,textarea,select,[contenteditable]');if(e.key==='Escape'){if(!$('modal').hidden)closeModal();else cancelConnect();return}if(!$('modal').hidden)return;if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();if(activeView==='playground')$('playForm').requestSubmit();else runWorkflow();return}if(typing||!$('modal').hidden||activeView!=='editor')return;if(e.key===' '){spaceDown=true;e.preventDefault();$('canvas').classList.add('pan-mode')}if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();deleteSelected()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();restore(e.shiftKey?'redo':'undo')}if(e.key==='/'){e.preventDefault();$('nodeSearch').focus()}});
 document.addEventListener('keyup',e=>{if(e.key===' '){spaceDown=false;$('canvas').classList.toggle('pan-mode',panMode)}});window.addEventListener('blur',()=>{spaceDown=false;drag=null;$('canvas').classList.toggle('pan-mode',panMode)});window.addEventListener('resize',drawMiniMap);
-icons();choosePan(false);renderLibrary();render();renderConsole();requestAnimationFrame(fit);
+icons();choosePan(false);renderLibrary();render();renderConsole();requestAnimationFrame(fit);finishConnection();
