@@ -207,7 +207,7 @@ export async function finishAuthorization(params,storage,fetchImpl=fetch){
   const {key}=await response.json();
   if(typeof key!=='string'||!key)throw new AgentError('OpenRouter did not return an access key.');
   accountKey=key;
-  return flow.view==='playground'?'playground':'editor';
+  return ['playground','overview'].includes(flow.view)?flow.view:'editor';
 }
 export function disconnect(){accountKey='';}
 export function connected(){return Boolean(accountKey);}

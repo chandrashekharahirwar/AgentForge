@@ -1,14 +1,20 @@
 {
   "name": "agentforge-studio",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
   "description": "Visual, local-first AI workflow builder with a dependency-free DAG engine",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tests/*.test.js",
-    "check": "node --check dist/app.js && node --check dist/engine.js && node --check dist/tools.js && node --check server.mjs && node --check providers.mjs && node --check dist/online.js"
+    "check": "node --check dist/app.js && node --check dist/engine.js && node --check dist/tools.js && node --check server.mjs && node --check providers.mjs && node --check dist/online.js && node --check dist/dashboard.js && node --check dist/workspace.js && node --check dist/documents.js && node --check dist/document-ui.js && node --check scripts-build.mjs",
+    "build": "node scripts-build.mjs"
   },
-  "engines": { "node": ">=20" },
-  "license": "MIT"
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "pdfjs-dist": "5.6.205"
+  }
 }

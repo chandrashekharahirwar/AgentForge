@@ -4,11 +4,11 @@
 
 **Build visual workflows. Give agents tools. Follow each decision in the run log.**
 
-A lightweight, dependency-free workflow studio for connecting AI agents, memory, web search, HTTP APIs, logic, and outputs.
+A local-first workflow studio for connecting AI agents, memory, web search, HTTP APIs, logic, and outputs.
 
-[![Version](https://img.shields.io/badge/version-3.0.0-8b5cf6?style=flat-square)](https://github.com/chandrashekharahirwar/AgentForge)
+[![Version](https://img.shields.io/badge/version-3.1.0-8b5cf6?style=flat-square)](https://github.com/chandrashekharahirwar/AgentForge)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-f7df1e?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
-[![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Tests](https://github.com/chandrashekharahirwar/AgentForge/actions/workflows/test.yml/badge.svg)](https://github.com/chandrashekharahirwar/AgentForge/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-61d9a9?style=flat-square)](LICENSE)
 
@@ -22,7 +22,22 @@ A lightweight, dependency-free workflow studio for connecting AI agents, memory,
 
 AgentForge is a local-first, visual tool for building directed AI workflows. Instead of writing integration code from scratch, place nodes on an interactive canvas, connect them, configure their behavior, and execute the resulting pipeline.
 
-The editor starts in simulated demo mode. You can try an online model on the hosted site or use Ollama on your own computer. The visual canvas, graph engine and local server have no npm runtime dependencies.
+The editor starts in simulated demo mode. You can try an online model on the hosted site or use Ollama on your own computer. PDF chat uses Mozilla PDF.js. The visual workflow engine runs in plain JavaScript.
+
+## Workspace and PDF chat
+
+**Overview** opens your last workflow. **Workflows** lets you create, search, rename, duplicate, reopen and delete projects. Adding a template or importing JSON creates a separate project. The previous single-workflow format is read automatically. Data lives in this browser, so export important workflows before clearing site data. Named memory is shared across projects. The dashboard summarizes the last 30 runs, including success rate, average duration when available and successful tool calls.
+
+### Try the sample
+
+1. Choose **PDF chat → Try sample PDF**. A three-page field report loads in this tab.
+2. Choose **What is the pilot budget?**. Local mode retrieves the original sentence with a page 2 reference. Expand the reference to check it.
+3. For generated answers, connect a model **before** opening a PDF. OpenRouter sign-in reloads the page. Once connected, click **Verify AI → Run test** to request a fresh test code without sharing a document.
+4. Ask a question, review the selected passages and click **Send to model**. You can also use a locally configured Ollama model.
+
+PDF.js extracts selectable text in the browser. BM25 ranks overlapping passages by keyword relevance. Each question is retrieved independently. Summary requests sample up to four passages across the document, so they can miss details. The source list shows the supplied evidence, not a guarantee of answer accuracy. No OCR, password-protected files or image-only PDFs. Limits are 12 MB, 150 pages and 1.5 million extracted characters.
+
+The PDF and chat stay in memory until removal or reload. Demo mode shows local excerpts. With AI enabled, the selected provider receives only your approved question and retrieved passages alongside the answer instructions. Avoid confidential documents with cloud providers. PDF chat disables automatic tools.
 
 ## Online trial
 
@@ -66,7 +81,7 @@ Use public information for online runs. OpenRouter and the selected model provid
 | Playground | Test an individual agent in a streaming chat without running the workflow. |
 | Local workspace | Persist workflows in browser storage; export or import JSON. |
 | Flexible execution | Simulated demo, opt-in online AI, local Ollama, or a custom OpenAI-compatible provider. |
-| Developer friendly | No npm dependencies, built-in test suite, and GitHub Actions checks. |
+| Developer friendly | Built-in test suite, GitHub Actions checks and a single direct package dependency. |
 
 ### Supported nodes
 
@@ -85,21 +100,23 @@ Use public information for online runs. OpenRouter and the selected model provid
 
 ## Quick start
 
-**Requirements:** Node.js 20 or later and a modern browser.
+**Requirements:** Node.js 22.13 or later and a modern browser.
 
 ```bash
 git clone https://github.com/chandrashekharahirwar/AgentForge.git
 cd AgentForge
+npm install
+npm run build
 npm start
 ```
 
 Open **http://localhost:8787**.
 
-The default Research Assistant template is ready to run. Click **Run workflow** to see the execution results and logs. No model API key is required in demo mode.
+Choose **Open editor** on the dashboard, then click **Run workflow** to see the execution results and logs. No model API key is required in demo mode.
 
 ### Workflow examples
 
-Open **Templates** to try four new workflows:
+Open **Templates** to try these workflows.
 
 - **Multi-agent team**: two specialized AI Agents, a Merge node, and a lead synthesizer. Nodes execute in deterministic topological order rather than parallel.
 - **Memory assistant**: recall context from earlier runs and save a response. The Memory manager lets you inspect and erase saved keys.
@@ -200,18 +217,25 @@ npm start
 AgentForge/
 ├── dist/
 │   ├── index.html       # Visual workspace
+│   ├── dashboard.js     # Overview, workflow cards and analytics
+│   ├── dashboard.css    # Workspace, light and dark themes
+│   ├── document-ui.js   # PDF reader, evidence and chat
+│   ├── documents.js     # Extraction and lexical retrieval
+│   ├── workspace.js     # Local workflow library and migration
 │   ├── style.css        # Responsive dark theme
 │   ├── app.js           # Editor, state and API adapter
 │   ├── online.js        # OAuth, streaming and tool loop
 │   ├── engine.js        # Graph validation and execution
 │   └── tools.js         # Wikipedia search and CORS HTTP tools
 ├── tests/
+│   ├── workspace.test.js # PDF and workflow library tests
 │   ├── engine.test.js   # Graph executor tests
 │   ├── providers.test.js # Model adapter tests
 │   ├── online.test.js    # Tool policy and streaming protocol
 │   └── v2.test.js        # Memory, tools, merge and streaming
 ├── .github/workflows/
 │   └── test.yml         # Continuous integration
+├── scripts-build.mjs    # Copy PDF.js and its license into dist
 ├── server.mjs           # Local static server and model proxy
 ├── providers.mjs        # Ollama and OpenAI-compatible adapters
 ├── package.json
@@ -232,7 +256,7 @@ The test suite uses mock providers and needs no tokens or external network. It c
 
 ### Deployment
 
-Deploy the repository root to Vercel using the Other preset and [vercel.json](vercel.json). The frontend is served from `dist/` without a build step. The online connection uses HTTPS and communicates directly with OpenRouter. No shared model credentials or hosted inference proxy are needed. A Git integration is required for automatic redeployment on push.
+Deploy the repository root to Vercel using the Other preset and [vercel.json](vercel.json). The build copies the pinned PDF.js browser library, worker and license to `dist/`, which Vercel serves as a static site. The online connection uses HTTPS and communicates directly with OpenRouter. No shared model credentials or hosted inference proxy are needed. A Git integration is required for automatic redeployment on push.
 
 For local development, use `npm start` to serve the studio and optional Ollama, Brave and OpenAI-compatible routes. The local server binds to loopback. Never publish server credentials or place them in a workflow.
 
@@ -250,7 +274,8 @@ For local development, use `npm start` to serve the studio and optional Ollama, 
 - [x] Online trial with streaming model responses
 - [x] Model-selected calculator, clock and optional Wikipedia tools with visible results
 - [ ] Authenticated custom tools
-- [ ] Multiple workflow projects
+- [x] Multiple workflow projects, dashboard analytics and theme switch
+- [x] PDF chat with local retrieval, page references and opt-in model answers
 - [ ] Authenticated hosted execution
 
 ## Contributing
@@ -265,6 +290,6 @@ Released under the [MIT License](LICENSE).
 
 <div align="center">
 
-Maintained by [Chandrashekhar Ahirwar](https://github.com/chandrashekharahirwar) · AgentForge v3.0.0
+Maintained by [Chandrashekhar Ahirwar](https://github.com/chandrashekharahirwar) · AgentForge v3.1.0
 
 </div>

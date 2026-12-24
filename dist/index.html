@@ -1,10 +1,22 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="referrer" content="no-referrer"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101116"><meta name="description" content="AgentForge — a visual AI workflow builder."><title>AgentForge — Workflow Studio</title><link rel="stylesheet" href="./style.css"></head>
+<head><meta name="referrer" content="no-referrer"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101116"><meta name="description" content="AgentForge — a visual AI workflow builder."><title>AgentForge — Workflow Studio</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./dashboard.css"></head>
 <body>
-<div id="app">
-  <header class="topbar">
+<div id="dashboard" hidden>
+  <aside class="dash-sidebar">
     <div class="brand" title="AgentForge"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2.5 21 7.7v8.6l-9 5.2-9-5.2V7.7L12 2.5Z" stroke="currentColor" stroke-width="1.7"/><path d="m7 9 5-3 5 3v6l-5 3-5-3V9Zm0 0 5 3 5-3m-5 3v6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><strong>AgentForge<span class="brand-dot">.</span></strong></div>
+    <nav id="dashNav" aria-label="Workspace navigation"></nav>
+    <div class="dash-bottom"><button id="themeAction" data-go="theme"></button><button title="Model settings" data-go="settings"><span data-icon="settings"></span> Model settings</button>
+    <div class="local-account"><span class="avatar">AF</span><span><strong>Local workspace</strong><small>Saved on this device</small></span></div></div>
+  </aside>
+  <section class="dash-right">
+    <header class="dash-top"><div class="dash-breadcrumb"><span data-icon="grid"></span><span>Workspace</span><i>/</i><strong id="dashPath">Overview</strong></div><div class="dash-actions"><button class="dash-btn" id="checkModel" data-go="verify" hidden>Verify AI</button><button class="dash-btn" id="dashMode" data-go="online">Try online AI</button></div></header>
+    <main id="dashMain"><div id="dashContent"></div><div id="pdfPage" hidden></div></main>
+  </section>
+</div>
+<div id="app" hidden>
+  <header class="topbar">
+    <button class="home-back" id="homeBtn" title="Back to workspace" aria-label="Back to workspace"><span data-icon="back"></span><strong>Workspace</strong></button>
     <div class="header-divider"></div><div class="workspace-label">Workspace <span>/</span> <button class="workflow-name" id="workflowName" title="Rename workflow">Research assistant</button><span class="tiny-chevron">⌄</span></div>
     <div class="header-right"><span id="saveStatus" class="save-status"><span></span> Saved locally</span><button id="onlineBtn" class="button online-btn" title="Online model settings"><span data-icon="spark"></span><span id="onlineLabel">Try online AI</span></button><button class="button ghost" id="templatesBtn" aria-label="Templates"><span data-icon="layers"></span> Templates</button><button class="button ghost" id="exportBtn" aria-label="Export workflow"><span data-icon="download"></span> Export</button><button class="button primary" id="runBtn" aria-label="Run workflow"><span data-icon="play"></span> Run<span class="run-suffix">workflow</span> <kbd>⌘↵</kbd></button></div>
   </header>
@@ -35,7 +47,7 @@
     </section>
     <aside class="right-panel" id="rightPanel"><div class="right-head"><div><div class="eyebrow">INSPECTOR</div><h2>Node settings</h2></div><button class="icon-button" title="Deselect node" id="deselectBtn"><span data-icon="x"></span></button></div><div id="inspector"></div></aside>
   </main>
-  <footer class="footer"><span><i></i> AgentForge Studio <span class="footer-sep">|</span> <span id="modeLabel">Demo mode</span></span><span>Workflows saved in this browser <span class="footer-sep">|</span> v3.0.0</span></footer>
+  <footer class="footer"><span><i></i> AgentForge Studio <span class="footer-sep">|</span> <span id="modeLabel">Demo mode</span></span><span>Workflows saved in this browser <span class="footer-sep">|</span> v3.1.0</span></footer>
 </div>
 <div id="modal" class="modal-shell" hidden><div class="modal-backdrop" data-close-modal></div><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header><h2 id="modalTitle"></h2><button class="icon-button" data-close-modal aria-label="Close dialog"><span data-icon="x"></span></button></header><div id="modalBody"></div></section></div>
 <input type="file" id="fileInput" accept="application/json,.json" hidden><div id="toast" role="status" class="toast" hidden></div>
