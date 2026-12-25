@@ -1,3 +1,4 @@
+import {recipes,recipeGraph} from './recipes.js';
 import {demoTools} from './online.js';
 /** AgentForge — dependency-free directed workflow executor. */
 export const TYPES = {
@@ -14,6 +15,8 @@ export const TYPES = {
 };
 const base=(id,type,x,y,title,config={})=>({id,type,x,y,title,config:{...TYPES[type].defaults,...config}});
 export function template(name='assistant'){
+  const recipe=recipes.find(r=>r.id===name);
+  if(recipe)return recipeGraph(recipe,base);
   if(name==='classifier') return {name:'Intent router',nodes:[base('a','input',80,160,'Incoming request',{prompt:'yes, I need help'}),base('b','condition',360,160,'Needs assistance?',{value:'yes'}),base('c','output',660,55,'Matched',{title:'Needs support'}),base('d','transform',660,280,'Format fallback',{operation:'prefix',prefix:'No match: '}),base('e','output',940,280,'Fallback')],edges:[{from:'a',to:'b',port:'out'},{from:'b',to:'c',port:'true'},{from:'b',to:'d',port:'false'},{from:'d',to:'e',port:'out'}]};
   if(name==='autonomous')return {name:'Tool assistant',nodes:[
     base('a','input',45,180,'Your question',{prompt:'Use the calculator to multiply 137 by 29. Then check the current time in Bhopal, India. Give both results in two short lines.'}),
@@ -85,7 +88,7 @@ export async function execute(graph,{input,mode='demo',agent,search,api,memory={
     try{
       let result=received;
       if(n.type==='input')result=input??c.prompt??'';
-      else if(n.type==='prompt')result=str(c.template).replaceAll('{{input}}',received);
+      else if(n.type==='prompt')result=str(c.template).replaceAll('{{input}}',()=>received);
       else if(n.type==='agent'){
         const onTool=tool=>{
           const entry={id,status:'tool',tool,time:new Date().toISOString()};events.push(entry);onEvent(entry);
@@ -117,7 +120,7 @@ export async function execute(graph,{input,mode='demo',agent,search,api,memory={
         result=c.format==='json'?JSON.stringify(items,null,2):items.map(i=>c.format==='plain'?i.value:'['+i.title+']\n'+i.value).join(c.separator||'\n\n');
       }else if(n.type==='search'){
         if(!search)throw Error('Search adapter is unavailable.');
-        const query=str(c.query||'{{input}}').replaceAll('{{input}}',received).slice(0,600);
+        const query=str(c.query||'{{input}}').replaceAll('{{input}}',()=>received).slice(0,600);
         result=await search({query,provider:c.provider||'wikipedia',limit:Math.max(1,Math.min(5,Number(c.limit)||3)),signal});
       }else if(n.type==='api'){
         if(!api)throw Error('HTTP API adapter is unavailable.');

@@ -1,3 +1,4 @@
+import {recipes} from './recipes.js';
 import {TYPES} from './engine.js';
 import {activeItem,activity} from './workspace.js';
 import {createDocumentChat} from './document-ui.js';
@@ -67,7 +68,7 @@ export function mountDashboard(actions){
         section('Quick start','templates','All templates')+templateCards([starters[0],starters[1],['pdf','Chat with PDF','Find answers with page references.','file','mint']])+
         section('Recent runs','runs','View history')+runRows(runs.slice(0,4));
     }
-    if(screen==='templates')region.innerHTML=heading('Templates',create)+templateCards(starters);
+    if(screen==='templates')region.innerHTML=heading('Templates',create)+section('Featured agents','overview','Overview')+templateCards(recipes.map(r=>[r.id,r.title,r.description,r.icon,r.color]))+'<div class="dash-section"><h2>Workflow examples</h2></div>'+templateCards(starters);
     if(screen==='workflows'){
       region.innerHTML=heading('Workflows',btn('import','Import','upload')+create)+
         '<label class="dash-search">'+icon('search')+'<input type="search" placeholder="Find a workflow…" aria-label="Find a workflow" value="'+esc(query)+'" id="dashQuery"></label><div id="workflowCards">'+workflowCards(book)+'</div>';

@@ -2,27 +2,36 @@
 
 # AgentForge
 
-**Build visual workflows. Give agents tools. Follow each decision in the run log.**
+**Connect AI agents on a visual canvas and trace a question from input to answer.**
 
-A local-first workflow studio for connecting AI agents, memory, web search, HTTP APIs, logic, and outputs.
+**[Run the demo](https://agentforge-black.vercel.app/#demo) · [Open workspace](https://agentforge-black.vercel.app/#workspace) · [Browse templates](https://agentforge-black.vercel.app/#library) · [Try PDF chat](https://agentforge-black.vercel.app/#pdf)**
 
-[![Version](https://img.shields.io/badge/version-3.1.0-8b5cf6?style=flat-square)](https://github.com/chandrashekharahirwar/AgentForge)
+[![Version](https://img.shields.io/badge/version-3.2.0-8b5cf6?style=flat-square)](https://github.com/chandrashekharahirwar/AgentForge)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-f7df1e?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
 [![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Tests](https://github.com/chandrashekharahirwar/AgentForge/actions/workflows/test.yml/badge.svg)](https://github.com/chandrashekharahirwar/AgentForge/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-61d9a9?style=flat-square)](LICENSE)
 
-[**Launch AgentForge**](https://agentforge-black.vercel.app/) · [Online trial](#online-trial) · [Quick Start](#quick-start) · [Features](#features) · [Local AI](#local-ai-with-ollama) · [Cloud AI](#live-ai-mode) · [Architecture](#architecture) · [Roadmap](#roadmap)
+[Online trial](#online-trial) · [Quick Start](#quick-start) · [Features](#features) · [Local AI](#local-ai-with-ollama) · [Cloud AI](#live-ai-mode) · [Architecture](#architecture) · [Roadmap](#roadmap)
 
 </div>
 
 ---
 
-## What is AgentForge?
+## What's new
 
-AgentForge is a local-first, visual tool for building directed AI workflows. Instead of writing integration code from scratch, place nodes on an interactive canvas, connect them, configure their behavior, and execute the resulting pipeline.
+**AgentForge 3.2** ships with a hands-on calculator demo and four new agent templates. [Change the numbers and run the demo](https://agentforge-black.vercel.app/#demo) to watch a local calculation cross three nodes. The demo runs in your browser without a model account.
 
-The editor starts in simulated demo mode. You can try an online model on the hosted site or use Ollama on your own computer. PDF chat uses Mozilla PDF.js. The visual workflow engine runs in plain JavaScript.
+Open a template to create a separate, editable workflow.
+
+| Template | What to try |
+| --- | --- |
+| Coding Assistant | Replace the Python example with a small bug and ask for a minimal fix and two regression tests. |
+| Researcher | Set a topic, review the Wikipedia request and ask a model to support its findings with supplied links. |
+| Resume Analyzer | Paste a **redacted** résumé and role description. Check the suggested revision against the original facts. |
+| Content Writer | Give the audience, date and key details. Compare two headlines and a short draft. |
+
+The editor begins in demo mode. A connected model generates the writing, code and research answers. The Researcher requests permission before sending a query to Wikipedia, including in demo mode. Workflows and recent runs are saved in this browser. Use fictional or public examples when sharing a screen or testing a cloud provider.
 
 ## Workspace and PDF chat
 
@@ -41,7 +50,7 @@ The PDF and chat stay in memory until removal or reload. Demo mode shows local e
 
 ## Online trial
 
-1. Open [AgentForge on Vercel](https://agentforge-black.vercel.app/). Choose **Templates → Tool assistant** if you have an existing workflow.
+1. Open the [workspace](https://agentforge-black.vercel.app/#workspace). Select **Open editor** for Tool assistant or choose **Templates → Tool assistant** to start a fresh copy.
 2. To try the local demonstration, click **Run workflow**. For model-driven responses, choose **Try online AI → Connect OpenRouter**, sign in, and review the temporary key permissions on OpenRouter. You return to the editor after approval.
 3. Click **Run workflow**. The sample asks the model to calculate 137 × 29 and check the time in Bhopal. Expand each tool result or open **Logs** to see what actually ran.
 4. To try your own prompt, open **Playground**. Select the AI Agent node in the editor to change its tool permissions.
@@ -112,7 +121,7 @@ npm start
 
 Open **http://localhost:8787**.
 
-Choose **Open editor** on the dashboard, then click **Run workflow** to see the execution results and logs. No model API key is required in demo mode.
+Choose **Open workspace → Open editor**, then click **Run workflow** to see the execution results and logs. No model API key is required in demo mode.
 
 ### Workflow examples
 
@@ -137,6 +146,10 @@ npm start
 Choose **brave** in the Web Search node when running locally. Brave may require a paid plan. HTTP API supports GET/POST, the `{{input}}` placeholder, and optional dotted JSON paths. HTTPS endpoints must allow browser CORS; requests omit credentials and reject redirects. Confirm external destinations before running a workflow containing these tools. Do not send secrets or sensitive data to external services.
 
 Memory and run history stay in browser storage; memory is limited to 40 keys, 12 entries per key, 1,800 characters per entry. Data is not included in workflow exports; clear memory and history separately. The playground conversation is not persisted.
+
+### Canvas controls
+
+Use **Auto arrange** to position each node after its dependencies. Click the minimap to recenter a zoomed graph. Tab to a node and press an arrow key to move it by 10 pixels, or hold Shift to move it by 40 pixels. Use Undo to restore the previous layout.
 
 ### Keyboard shortcuts
 
@@ -223,11 +236,17 @@ AgentForge/
 │   ├── documents.js     # Extraction and lexical retrieval
 │   ├── workspace.js     # Local workflow library and migration
 │   ├── style.css        # Responsive dark theme
+│   ├── launch.js        # Interactive landing page and local demo
+│   ├── launch.css       # Responsive showcase and canvas motion
+│   ├── logo.svg         # App mark
+│   ├── recipes.js       # Featured agent workflows
+│   ├── layout.js        # Graph layout
 │   ├── app.js           # Editor, state and API adapter
 │   ├── online.js        # OAuth, streaming and tool loop
 │   ├── engine.js        # Graph validation and execution
 │   └── tools.js         # Wikipedia search and CORS HTTP tools
 ├── tests/
+│   ├── showcase.test.js # Demo, template and layout tests
 │   ├── workspace.test.js # PDF and workflow library tests
 │   ├── engine.test.js   # Graph executor tests
 │   ├── providers.test.js # Model adapter tests
@@ -252,7 +271,7 @@ npm run check
 npm test
 ```
 
-The test suite uses mock providers and needs no tokens or external network. It covers the online agent loop, OAuth state checks, free routing, tool allowlist, cancellation, streaming, demo execution, conditional routing, transformations, live model adapters, invalid ports, duplicate edges, cycles, and missing input or provider errors. Adapter tests verify key-free Ollama inference, model discovery, cloud-model refusal, and OpenAI configuration with mocked HTTP responses.
+The test suite covers the four new templates, demo arithmetic and layout. It uses mock providers and needs no tokens or external network. It covers the online agent loop, OAuth state checks, free routing, tool allowlist, cancellation, streaming, demo execution, conditional routing, transformations, live model adapters, invalid ports, duplicate edges, cycles, and missing input or provider errors. Adapter tests verify key-free Ollama inference, model discovery, cloud-model refusal, and OpenAI configuration with mocked HTTP responses.
 
 ### Deployment
 
@@ -266,7 +285,9 @@ For local development, use `npm start` to serve the studio and optional Ollama, 
 - [x] Graph executor, conditional paths, logs, and history
 - [x] JSON import/export and local persistence
 - [x] Optional live model proxy
-- [x] Public interactive demo
+- [x] Public interactive demo with editable calculator inputs
+- [x] Coding, research, résumé and writing templates
+- [x] Automatic graph layout, keyboard movement and interactive minimap
 - [x] Local Ollama integration and installed-model discovery
 - [x] Streaming model outputs
 - [x] Memory, merge, web search and HTTP API nodes
@@ -290,6 +311,6 @@ Released under the [MIT License](LICENSE).
 
 <div align="center">
 
-Maintained by [Chandrashekhar Ahirwar](https://github.com/chandrashekharahirwar) · AgentForge v3.1.0
+Maintained by [Chandrashekhar Ahirwar](https://github.com/chandrashekharahirwar) · AgentForge v3.2.0
 
 </div>

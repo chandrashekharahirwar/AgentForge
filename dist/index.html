@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="referrer" content="no-referrer"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101116"><meta name="description" content="AgentForge — a visual AI workflow builder."><title>AgentForge — Workflow Studio</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./dashboard.css"></head>
+<head><meta name="referrer" content="no-referrer"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101116"><meta name="description" content="AgentForge — a visual AI workflow builder."><title>AgentForge — Visual AI workflow builder</title><link rel="icon" href="./logo.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./dashboard.css"><link rel="stylesheet" href="./launch.css"></head>
 <body>
+<div id="launch" hidden></div>
 <div id="dashboard" hidden>
   <aside class="dash-sidebar">
-    <div class="brand" title="AgentForge"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2.5 21 7.7v8.6l-9 5.2-9-5.2V7.7L12 2.5Z" stroke="currentColor" stroke-width="1.7"/><path d="m7 9 5-3 5 3v6l-5 3-5-3V9Zm0 0 5 3 5-3m-5 3v6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><strong>AgentForge<span class="brand-dot">.</span></strong></div>
+    <a class="brand" href="#home" title="AgentForge home" aria-label="AgentForge home"><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 2.5 21 7.7v8.6l-9 5.2-9-5.2V7.7L12 2.5Z" stroke="currentColor" stroke-width="1.7"/><path d="m7 9 5-3 5 3v6l-5 3-5-3V9Zm0 0 5 3 5-3m-5 3v6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><strong>AgentForge<span class="brand-dot">.</span></strong></a>
     <nav id="dashNav" aria-label="Workspace navigation"></nav>
     <div class="dash-bottom"><button id="themeAction" data-go="theme"></button><button title="Model settings" data-go="settings"><span data-icon="settings"></span> Model settings</button>
     <div class="local-account"><span class="avatar">AF</span><span><strong>Local workspace</strong><small>Saved on this device</small></span></div></div>
@@ -32,8 +33,8 @@
         <div class="canvas-hint"><span class="status-light"></span> <span id="canvasName">Research assistant</span><span class="hint-divider"></span><span id="nodeCount">4 nodes</span></div>
         <div class="viewport" id="viewport"><svg id="connections" class="connections" xmlns="http://www.w3.org/2000/svg"></svg><div id="nodes"></div></div>
         <div class="empty-state" id="emptyState" hidden><div class="empty-icon" data-icon="workflow"></div><h2>Start building</h2><p>Add an Input node, then connect it to the next step.</p><button class="button primary" id="emptyAdd">Add input node</button></div>
-        <div class="canvas-toolbar"><button class="icon-button" id="pointerMode" title="Select mode"><span data-icon="cursor"></span></button><button class="icon-button" id="panMode" title="Pan mode"><span data-icon="hand"></span></button><span class="vertical-line"></span><button class="icon-button" id="minusZoom" title="Zoom out"><span data-icon="minus"></span></button><span id="zoomText">100%</span><button class="icon-button" id="plusZoom" title="Zoom in"><span data-icon="plus"></span></button><span class="vertical-line"></span><button class="icon-button" id="resetZoom" title="Reset view"><span data-icon="fit"></span></button></div>
-        <div class="minimap"><canvas id="minimap" width="152" height="88"></canvas><span>WORKFLOW MAP</span></div>
+        <div class="canvas-toolbar"><button class="icon-button" id="pointerMode" title="Select mode"><span data-icon="cursor"></span></button><button class="icon-button" id="panMode" title="Pan mode"><span data-icon="hand"></span></button><span class="vertical-line"></span><button class="icon-button" id="minusZoom" title="Zoom out"><span data-icon="minus"></span></button><span id="zoomText">100%</span><button class="icon-button" id="plusZoom" title="Zoom in"><span data-icon="plus"></span></button><span class="vertical-line"></span><button class="icon-button" id="arrangeBtn" title="Auto arrange (Shift + A)" aria-label="Auto arrange"><span data-icon="arrange"></span></button><button class="icon-button" id="resetZoom" title="Reset view"><span data-icon="fit"></span></button></div>
+        <div class="minimap" title="Click to recenter the canvas"><canvas id="minimap" width="152" height="88"></canvas><span>WORKFLOW MAP</span></div>
         <div id="connectHint" class="connect-hint" hidden>Click an input port to connect. <button id="cancelConnect">Cancel</button></div>
       </div>
       <div class="history-view" id="historyView" hidden><div class="history-heading"><div><h2>Run history</h2><p>Explore previous workflow executions.</p></div><button class="button ghost" id="clearHistory">Clear history</button></div><div id="historyList"></div></div>
@@ -47,7 +48,7 @@
     </section>
     <aside class="right-panel" id="rightPanel"><div class="right-head"><div><div class="eyebrow">INSPECTOR</div><h2>Node settings</h2></div><button class="icon-button" title="Deselect node" id="deselectBtn"><span data-icon="x"></span></button></div><div id="inspector"></div></aside>
   </main>
-  <footer class="footer"><span><i></i> AgentForge Studio <span class="footer-sep">|</span> <span id="modeLabel">Demo mode</span></span><span>Workflows saved in this browser <span class="footer-sep">|</span> v3.1.0</span></footer>
+  <footer class="footer"><span><i></i> AgentForge Studio <span class="footer-sep">|</span> <span id="modeLabel">Demo mode</span></span><span>Workflows saved in this browser <span class="footer-sep">|</span> v3.2.0</span></footer>
 </div>
 <div id="modal" class="modal-shell" hidden><div class="modal-backdrop" data-close-modal></div><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header><h2 id="modalTitle"></h2><button class="icon-button" data-close-modal aria-label="Close dialog"><span data-icon="x"></span></button></header><div id="modalBody"></div></section></div>
 <input type="file" id="fileInput" accept="application/json,.json" hidden><div id="toast" role="status" class="toast" hidden></div>
