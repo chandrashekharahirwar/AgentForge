@@ -136,3 +136,6 @@ body.light{color-scheme:light;--desk:#f6f6fb;--sheet:#fff;--rail:#fff;--rule:#e2
 .light .node-icon.blue,.light .node-icon.cyan{background:#ddebfe;color:#2f62a7}
 .light .node-icon.orange,.light .node-icon.amber{background:#fff1d9;color:#925510}
 @media(max-width:880px){#dashNav button,.dash-bottom button{position:relative}#dashNav button[aria-current]{box-shadow:inset 0 -2px var(--lav)}}
+
+@media(min-width:661px){.dash-grid.featured{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1210px){.dash-grid.featured{grid-template-columns:repeat(4,minmax(0,1fr))}.featured .starter{padding:18px}}

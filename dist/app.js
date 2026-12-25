@@ -143,7 +143,7 @@ function navigate(action,id){
 }
 function pushChange(fn){if(runController){toast('Stop the workflow before editing.');return false}remember();fn();persist();render();return true}
 function updateButtons(){$('undoBtn').disabled=!undo.length||!!runController;$('redoBtn').disabled=!redo.length||!!runController}
-function restore(direction){const from=direction==='undo'?undo:redo,to=direction==='undo'?redo:undo;if(!from.length||runController)return;to.push(copy(graph));graph=from.pop();if(!graph.nodes.some(n=>n.id===selected))selected=null;persist();render()}
+function restore(direction){const from=direction==='undo'?undo:redo,to=direction==='undo'?redo:undo;if(!from.length||runController)return;to.push(copy(graph));graph=from.pop();if(!graph.nodes.some(n=>n.id===selected))selected=null;persist();render();fit()}
 function setView(view){activeView=view;$('canvas').hidden=view!=='editor';$('historyView').hidden=view!=='history';$('playgroundView').hidden=view!=='playground';$('console').hidden=view==='playground';all('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='history')renderHistory();else if(view==='playground')renderPlayground();else requestAnimationFrame(drawEdges)}
 function setConsole(tab){consoleTab=tab;all('[data-console]').forEach(b=>b.classList.toggle('active',b.dataset.console===tab));renderConsole()}
 function nodeIcon(type){let d=TYPES[type];return '<span class="node-icon '+d.color+'">'+icon(d.icon,19)+'</span>'}
@@ -426,8 +426,23 @@ dashboard=mountDashboard({icon,esc,navigate,toast,connect:onlineSettings,
 });
 icons();choosePan(false);renderLibrary();render();renderConsole();
 const landing=$('launch');
+// Refresh the library only in a resting UI. Never replace unsaved edits or a running graph.
+function syncBook(){
+ if(runController||playController||dashboard.busy()||dirty||!$('modal').hidden||!$('app').hidden)return;
+ const saved=read(BOOK_KEY,null);
+ if(!saved||saved.revision===book.revision)return;
+ const nextBook=loadBook(saved,graph);
+ const previous=nextBook.items.find(item=>item.id===book.active);
+ if(previous&&JSON.stringify(previous.graph)===JSON.stringify(graph)&&nextBook.active===book.active){
+   book=nextBook;dashboard.render();return;
+ }
+ book=nextBook;
+ switchGraph(null,false);
+}
+
 function enter(hash){
  landing.hidden=true;document.title='AgentForge — Workflow Studio';
+ syncBook();
  if(!read(BOOK_KEY,null))persist();
  dashboard.show(({'#library':'templates','#pdf':'documents'})[hash]||'overview');
  if(hash==='#models')settings();

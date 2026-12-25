@@ -32,8 +32,8 @@ export function mountDashboard(actions){
     '<path class="extra" d="M-20 101 H65 Q90 101 90 125 M250 60 V44 Q250 20 276 20 H520 M410 145 V161 Q410 185 435 185 H520"/></svg>'+
     pick.map((n,i)=>'<span class="flow-step step-'+i+' '+colors[n.type]+'"><i>'+icon(TYPES[n.type].icon,i===1?32:24)+'</i><small>'+esc(TYPES[n.type].label)+'</small></span>').join('')+'</div>';
   }
-  function templateCards(cards){
-    return '<div class="dash-grid">'+cards.map(([key,name,description,symbol,color])=>
+  function templateCards(cards,featured=false){
+    return '<div class="dash-grid'+(featured?' featured':'')+'">'+cards.map(([key,name,description,symbol,color])=>
       '<button class="starter" data-go="'+(key==='pdf'?'documents':'template:'+key)+'"><div class="starter-top"><span class="dash-icon '+color+'">'+icon(symbol,21)+'</span>'+icon('arrowUp',17)+'</div><strong>'+name+'</strong><p>'+description+'</p></button>').join('')+'</div>';
   }
   function runRows(runs){
@@ -68,7 +68,7 @@ export function mountDashboard(actions){
         section('Quick start','templates','All templates')+templateCards([starters[0],starters[1],['pdf','Chat with PDF','Find answers with page references.','file','mint']])+
         section('Recent runs','runs','View history')+runRows(runs.slice(0,4));
     }
-    if(screen==='templates')region.innerHTML=heading('Templates',create)+section('Featured agents','overview','Overview')+templateCards(recipes.map(r=>[r.id,r.title,r.description,r.icon,r.color]))+'<div class="dash-section"><h2>Workflow examples</h2></div>'+templateCards(starters);
+    if(screen==='templates')region.innerHTML=heading('Templates',create)+section('Featured agents','overview','Overview')+templateCards(recipes.map(r=>[r.id,r.title,r.description,r.icon,r.color]),true)+'<div class="dash-section"><h2>Workflow examples</h2></div>'+templateCards(starters);
     if(screen==='workflows'){
       region.innerHTML=heading('Workflows',btn('import','Import','upload')+create)+
         '<label class="dash-search">'+icon('search')+'<input type="search" placeholder="Find a workflow…" aria-label="Find a workflow" value="'+esc(query)+'" id="dashQuery"></label><div id="workflowCards">'+workflowCards(book)+'</div>';

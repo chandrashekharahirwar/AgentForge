@@ -74,7 +74,7 @@ export function mountLaunch({root,icon,open,create}){
           <a class="release-link" href="${github}#whats-new" target="_blank" rel="noopener noreferrer"><span>v3.2</span> Four new agent templates ${icon('arrow',14)}</a>
           <h1>Build AI workflows.<br><em>See every step.</em></h1>
           <p>Connect agents, tools and data on a visual canvas. <br>Run a workflow and inspect every result as it happens.</p>
-          <div class="hero-actions"><a class="launch-cta" href="#workspace">Start building ${icon('arrow',18)}</a>
+          <div class="hero-actions" id="demo-controls"><a class="launch-cta" href="#workspace">Start building ${icon('arrow',18)}</a>
           <button type="submit" class="launch-cta demo-launch" form="example-form">${icon('play',18)} Run demo</button></div>
         </div>
         <form id="example-form">
@@ -114,6 +114,7 @@ export function mountLaunch({root,icon,open,create}){
     inputs.forEach(el=>el.readOnly=true);
     submit.innerHTML=icon('clock',17)+' Running…';
     result.textContent='…';hint.textContent='Waiting for input';
+    if(form.getBoundingClientRect().bottom>window.innerHeight+12)form.scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     const start=performance.now();
     try{
       const value=await runExample(inputs[0].valueAsNumber,inputs[1].valueAsNumber,event=>{
