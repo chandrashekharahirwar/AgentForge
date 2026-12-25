@@ -72,7 +72,7 @@ export function snapshotMemory(memory={}){
   return new Map(entries.slice(-40).map(([k,v])=>[k,v.filter(x=>typeof x==='string').slice(-12).map(x=>x.slice(0,1800))]));
 }
 export function demoResponse(prompt){return '[Demo response — no model was called]\n\nWorkflow received this prompt:\n'+String(prompt).slice(0,12000)+'\n\nFor real responses, enable online AI on the hosted site or connect a local model.'}
-export async function execute(graph,{input,mode='demo',agent,search,api,memory={},signal,stepDelay=0,onEvent=()=>{},onChunk=()=>{},demoStreaming=false}={}){
+export async function execute(graph,{input,mode='demo',agent,search,api,memory={},signal,stepDelay=0,beforeStep,onEvent=()=>{},onChunk=()=>{},demoStreaming=false}={}){
   const order=validate(graph); if(!graph.nodes.some(n=>n.type==='input'))throw Error('Add an Input node before running.');
   const values=new Map(),routes=new Map(),outputs=[],events=[],memoryState=snapshotMemory(memory);
   const event=(id,status,result,error)=>{const entry={id,status,result,error,time:new Date().toISOString()};events.push(entry);onEvent(entry)};
@@ -83,6 +83,10 @@ export async function execute(graph,{input,mode='demo',agent,search,api,memory={
     if(n.type!=='input'&&!active.length){event(id,'skipped');continue;}
     const items=active.map(e=>({title:graph.nodes.find(n=>n.id===e.from)?.title||e.from,value:str(values.get(e.from))}));
     const received=items.map(i=>i.value).join('\n\n'),c=n.config;
+    if(beforeStep){
+      await beforeStep({id,title:n.title,type:n.type,position:order.indexOf(id)+1,total:order.length,input:n.type==='input'?(input??c.prompt??''):received});
+      if(signal?.aborted)throw Error('Run cancelled.');
+    }
     event(id,'running');
     if(stepDelay>0){await new Promise(resolve=>setTimeout(resolve,stepDelay));if(signal?.aborted)throw Error('Run cancelled.');}
     try{

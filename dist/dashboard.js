@@ -60,7 +60,7 @@ export function mountDashboard(actions){
     $('pdfPage').hidden=screen!=='documents';region.hidden=screen==='documents';
     if(screen==='documents'){doc.render();return;}
     const heading=(title,buttons='')=>'<div class="page-title"><h1>'+title+'</h1><div class="dash-actions">'+buttons+'</div></div>';
-    const create=btn('new','New workflow','plus','solid');
+    const create=btn('generate','Generate','spark','generate-shortcut')+btn('new','New workflow','plus','solid');
     const section=(title,go,action)=>'<div class="dash-section"><h2>'+title+'</h2><button data-go="'+go+'">'+action+icon('arrow',15)+'</button></div>';
     if(screen==='overview'){
       region.innerHTML=heading('My workspace',create)+

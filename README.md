@@ -6,9 +6,9 @@
 
 **Connect AI agents on a visual canvas and trace a question from input to answer.**
 
-**[Run the demo](https://agentforge-black.vercel.app/#demo) · [Open workspace](https://agentforge-black.vercel.app/#workspace) · [Browse templates](https://agentforge-black.vercel.app/#library) · [Try PDF chat](https://agentforge-black.vercel.app/#pdf)**
+**[Generate a workflow](https://agentforge-black.vercel.app/#generate) · [Run the demo](https://agentforge-black.vercel.app/#demo) · [Open workspace](https://agentforge-black.vercel.app/#workspace) · [Browse templates](https://agentforge-black.vercel.app/#library) · [Try PDF chat](https://agentforge-black.vercel.app/#pdf)**
 
-[![Version](https://img.shields.io/badge/version-3.2.0-8b5cf6?style=flat-square)](https://github.com/chandrashekharahirwar/AgentForge)
+[![Version](https://img.shields.io/badge/version-3.3.0-8b5cf6?style=flat-square)](https://github.com/chandrashekharahirwar/AgentForge)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-f7df1e?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
 [![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Tests](https://github.com/chandrashekharahirwar/AgentForge/actions/workflows/test.yml/badge.svg)](https://github.com/chandrashekharahirwar/AgentForge/actions/workflows/test.yml)
@@ -24,7 +24,41 @@
 
 ## What's new
 
-**AgentForge 3.2** ships with a hands-on calculator demo and four new agent templates. [Change the numbers and run the demo](https://agentforge-black.vercel.app/#demo) to watch a local calculation cross three nodes. The demo runs in your browser without a model account.
+**AgentForge 3.3** turns a prompt into an editable workflow. Try [Generate](https://agentforge-black.vercel.app/#generate) with this request.
+
+> Compare two ways to cut water use on campus and recommend one.
+
+Choose **Create draft** for a local, rule-based workflow. For AI generation, connect a provider first, then choose **Generate with AI**. Only the task and planning instructions go to the provider. A custom provider may charge for a request. Review the proposed nodes and inputs, open a new copy in the editor and select **Debug** to pause before the first active step.
+
+| Action | What happens |
+| --- | --- |
+| Generate | The model may propose a Wikipedia search, agents, comparison branches, a merge and text formatting. The app checks the plan and lays out the graph. Failed or incomplete replies leave your current graph untouched. |
+| Debug | Inspect the incoming value before each active node. **Next step** executes one node, **Continue** finishes the run and **Stop** cancels it. Completed external calls cannot be undone. |
+| Share | Review the link contents. Input values are excluded by default. Recipients can inspect and save an independent copy. Named memory starts empty for each copy. |
+| Export | Save an editable JSON graph or a standalone JavaScript or Python runner. |
+| Commands | Press **Ctrl/Cmd + K** to search actions or jump to a node. Use the arrow keys and Enter to select. |
+| Phone editing | Tap **Nodes** to add a step, tap a node for its settings and drag on the canvas to pan. [Try the phone and tablet layouts](https://agentforge-black.vercel.app/preview.html). |
+
+### Sharing safely
+
+A share link contains the workflow itself as encoded data after the URL fragment. Anyone with the link can read its contents, including instructions, text templates and endpoint settings. Links cannot be revoked. The app filters common credential patterns but cannot detect every secret. Remove personal details and credentials before sharing. Links over 12,000 bytes of JSON require a file export. Review unfamiliar graphs, especially destinations and prompts, before running them.
+
+### Run exported code
+
+Choose **Export** in the editor and download a script. Both formats work with standard libraries and print an array of outputs as JSON.
+
+```sh
+node workflow.mjs
+python3 workflow.py
+```
+
+Use Node.js 22+ or Python 3.9+. Both scripts start with fresh memory and demo responses. To override the input, set `AF_INPUT`. To use a local model, set `AF_OLLAMA_MODEL` to a model installed in Ollama on your machine. Browser credentials and online tool calling are excluded. HTTP and search nodes use saved responses supplied as a JSON object in `AF_FIXTURES`. The export dialog lists their node IDs. For the API explorer sample, use the following command.
+
+```sh
+AF_FIXTURES='{"n2":"chandrashekharahirwar/AgentForge"}' node workflow.mjs
+```
+
+### Starter workflows
 
 Choose a template in the [gallery](https://agentforge-black.vercel.app/#library) to create a separate, editable workflow.
 
@@ -119,7 +153,7 @@ Use public information for online runs. OpenRouter and the selected model provid
 
 ## Quick start
 
-**Requirements:** Node.js 22.13 or later and a modern browser.
+**Requirements:** Node.js 22.13 or later and a modern browser. Running the full test suite also requires Python 3.9+.
 
 ```bash
 git clone https://github.com/chandrashekharahirwar/AgentForge.git
@@ -168,6 +202,7 @@ Use **Auto arrange** to position each node after its dependencies. Click the min
 | Ctrl / Cmd + Enter | Run or stop the workflow |
 | Ctrl / Cmd + Z | Undo |
 | Ctrl / Cmd + Shift + Z | Redo |
+| Ctrl / Cmd + K | Search commands and nodes |
 | Shift + A | Auto arrange nodes |
 | Arrow keys / Shift + arrow keys | Move the focused node by 10 / 40 pixels |
 | Delete | Remove selected node |
@@ -242,6 +277,7 @@ The browser runs the editor, graph executor and document search. Only the option
 
 | Module | Responsibility |
 | --- | --- |
+| [Planner](dist/builder.js) · [Studio tools](dist/pro.js) · [Exporter](dist/exporter.js) | Validate generated plans, share graph copies, pause execution and create runnable code. |
 | [Launch](dist/launch.js) · [Templates](dist/recipes.js) | Render the public demo and build independent workflow examples. |
 | [Dashboard](dist/dashboard.js) · [Workspace](dist/workspace.js) | Save workflows, migrate older data and calculate recent run statistics. |
 | [Editor](dist/app.js) · [Layout](dist/layout.js) | Manage the interactive canvas, node inspector, history, playback and undo. |
@@ -258,7 +294,7 @@ npm run check
 npm test
 ```
 
-Tests cover the graph engine, layout, four featured workflows, calculator, PDF extraction, tool calls, streaming, cancellation, sign-in state and model adapters. Provider tests use mocks, so running the suite requires no keys or model requests.
+The suite runs both code exports with Python 3 and Node. Tests cover plan validation, private input handling, debugger cancellation, the graph engine, layout, four featured workflows, calculator, PDF extraction, tool calls, streaming, cancellation, sign-in state and model adapters. Provider tests use mocks, so running the suite requires no keys or model requests.
 
 ### Deployment
 
@@ -281,6 +317,10 @@ For local development, use `npm start` to serve the studio and optional Ollama, 
 - [x] Multi-agent templates and playground
 - [x] Online trial with streaming model responses
 - [x] Model-selected calculator, clock and optional Wikipedia tools with visible results
+- [x] Prompt-based workflow generation and review
+- [x] Share links, step debugging and command palette
+- [x] Standalone Python and JavaScript exports
+- [x] Touch editing and responsive previews
 - [ ] Authenticated custom tools
 - [x] Multiple workflow projects, dashboard analytics and theme switch
 - [x] PDF chat with local retrieval, page references and opt-in model answers
@@ -298,6 +338,6 @@ Released under the [MIT License](LICENSE).
 
 <div align="center">
 
-Maintained by [Chandrashekhar Ahirwar](https://github.com/chandrashekharahirwar) · AgentForge v3.2.0
+Maintained by [Chandrashekhar Ahirwar](https://github.com/chandrashekharahirwar) · AgentForge v3.3.0
 
 </div>

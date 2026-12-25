@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentForge · Responsive preview</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#2c2146,#0e0d15 70%);color:#efebff;font:14px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:12px}
+header{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px}a{color:#d0beff;text-decoration:none;font-weight:600}
+button{cursor:pointer;border:1px solid #5a4c77;background:#211e30;font:inherit;color:#eeeafb;border-radius:8px;padding:7px 13px}
+button[aria-pressed=true]{background:#623dc4;border-color:#ac8aff}
+iframe{border:none;max-width:100%;height:min(800px,calc(100dvh - 122px));border-radius:17px;box-shadow:0 0 0 5px #373149,0 24px 64px #050310aa}
+small{color:#afa5c7;text-align:center;max-width:550px}
+</style></head>
+<body>
+<header><a href="./#workspace" target="_top">AgentForge ↗</a>
+<button data-width="390" aria-pressed="true">Phone · 390</button><button data-width="768" aria-pressed="false">Tablet · 768</button></header>
+<iframe title="AgentForge workspace preview" width="390" src="./#workspace"></iframe>
+<small>This is your local workspace. Changes save in this browser. Open the full app to connect a model.</small>
+<script>
+ const app=document.querySelector('iframe');
+ for(const b of document.querySelectorAll('button'))b.onclick=()=>{
+  for(const other of document.querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===b));
+  app.width=b.dataset.width;
+ };
+</script></body></html>

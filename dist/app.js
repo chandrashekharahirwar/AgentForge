@@ -1,3 +1,5 @@
+import {installStudio} from './pro.js';
+import {stepGate} from './builder.js';
 import {arrange} from './layout.js';
 import {recipes} from './recipes.js';
 import {mountLaunch} from './launch.js';
@@ -12,6 +14,7 @@ import {TYPES,template,validate,execute,demoResponse,snapshotMemory} from './eng
 import {wikipediaSearch,requestAPI} from './tools.js';
 const $=id=>document.getElementById(id), all=(sel,root=document)=>[...root.querySelectorAll(sel)];
 const paths={
+ step:'<path d="M5 5v14l10-7z M19 5v14"/>',
  arrange:'<rect x="2" y="8" width="6" height="8" rx="1.4"/><rect x="16" y="2" width="6" height="7" rx="1.4"/><rect x="16" y="15" width="6" height="7" rx="1.4"/><path d="M8 12h4M16 5.5h-4v13h4"/>',
  play:'<path d="m8 5 12 7-12 7V5Z"/>',text:'<path d="M4 7V4h16v3M12 4v16M8 20h8"/>',spark:'<path d="M12 2 14.5 9.5 22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/><path d="M19 3v4M17 5h4"/>',branch:'<path d="M6 3v12a4 4 0 0 0 4 4h6M6 8c0 4 4 4 8 4h2"/><circle cx="6" cy="3" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="18" cy="19" r="2"/>',code:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/>',output:'<path d="M4 5h16v14H4zM8 12h8m-3-3 3 3-3 3"/>',search:'<circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 4.4 4.4"/>',layers:'<path d="m12 3 10 6-10 6L2 9 12 3Zm-10 11 10 6 10-6"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M10 2h4l.8 3 2 .9 2.6-1.6 2.4 2.4-1.6 2.6.9 2 3 .8v3l-3 .8-.9 2 1.6 2.6-2.4 2.4-2.6-1.6-2 .9-.8 3h-4l-.8-3-2-.9-2.6 1.6-2.4-2.4L4 16l-.9-2-3-.8v-3l3-.8.9-2-1.6-2.6 2.4-2.4 2.6 1.6 2-.9L10 2Z" transform="translate(1 0) scale(.92)"/>',workflow:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><path d="M10 6.5h3a4 4 0 0 1 4 4V14M6.5 10v3a4 4 0 0 0 4 4H14"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/>',undo:'<path d="m8 5-5 5 5 5M3 10h11a6 6 0 0 1 6 6v2"/>',redo:'<path d="m16 5 5 5-5 5m5-5H10a6 6 0 0 0-6 6v2"/>',fit:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 3-3 4m0 3h.01"/>',cursor:'<path d="m4 3 15 10-8 1-4 7L4 3Z"/>',hand:'<path d="M8 13V5a2 2 0 0 1 4 0v7-9a2 2 0 0 1 4 0v9-5a2 2 0 0 1 4 0v8a7 7 0 0 1-7 7H11a6 6 0 0 1-5-2.6L2 14a2 2 0 0 1 3-2l3 3"/>',terminal:'<path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm3 5 3 3-3 3m6 0h4"/>',list:'<path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4"/>',trash:'<path d="M4 6h16m-2 0-1 15H7L6 6m3 0V3h6v3m-5 4v7m4-7v7"/>',chevron:'<path d="m6 14 6-6 6 6"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<path d="m5 12 4 4L19 6"/>',link:'<path d="M10 14a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 4a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>'
 };
@@ -43,6 +46,7 @@ let selected=innerWidth>850?(graph.nodes.find(n=>n.type==='agent')?.id||graph.no
 let zoom=1,pan={x:0,y:0},connecting=null,drag=null,panMode=false,spaceDown=false,activeView='editor',consoleTab='output',runController=null,events=[],outputs=[],runError='',status='Ready',undo=[],redo=[],toastTimer=0,previewEvent=null;
 function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2800)}
 function remember(){undo.push(copy(graph));if(undo.length>50)undo.shift();redo=[]}
+let pro,debuggerGate=null,paused=null;
 let dashboard,verified=false,checking=false,dirty=false;
 function writeBook(action){
  try{
@@ -60,12 +64,14 @@ function persist(){
  return ok;
 }
 function openStudio(view='editor'){
+ hideSheets();
  $('dashboard').hidden=true;
  $('app').hidden=false;
  setView(view);
  render();renderConsole();requestAnimationFrame(fit);
 }
 function home(page='overview'){
+ hideSheets();
  if(runController||playController)return toast('Stop the active run first.');
  if(dirty&&!persist())return;
  cancelConnect();dashboard.show(page);
@@ -116,6 +122,8 @@ function checkConnection(){
 }
 function navigate(action,id){
  if(dashboard.busy())return toast('Stop the current document task first.');
+ if(action==='commands')return pro.palette();
+ if(action==='generate')return pro.generate();
  if(action==='edit')openStudio();
  if(action==='execute'){openStudio();runWorkflow()}
  if(action==='online')onlineSettings();
@@ -144,7 +152,7 @@ function navigate(action,id){
 function pushChange(fn){if(runController){toast('Stop the workflow before editing.');return false}remember();fn();persist();render();return true}
 function updateButtons(){$('undoBtn').disabled=!undo.length||!!runController;$('redoBtn').disabled=!redo.length||!!runController}
 function restore(direction){const from=direction==='undo'?undo:redo,to=direction==='undo'?redo:undo;if(!from.length||runController)return;to.push(copy(graph));graph=from.pop();if(!graph.nodes.some(n=>n.id===selected))selected=null;persist();render();fit()}
-function setView(view){activeView=view;$('canvas').hidden=view!=='editor';$('historyView').hidden=view!=='history';$('playgroundView').hidden=view!=='playground';$('console').hidden=view==='playground';all('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='history')renderHistory();else if(view==='playground')renderPlayground();else requestAnimationFrame(drawEdges)}
+function setView(view){if(runController&&view!=='editor')return toast('Stop the active workflow first.');hideSheets();activeView=view;$('studioStrip').hidden=view!=='editor';$('canvas').hidden=view!=='editor';$('historyView').hidden=view!=='history';$('playgroundView').hidden=view!=='playground';$('console').hidden=view==='playground';all('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));if(view==='history')renderHistory();else if(view==='playground')renderPlayground();else requestAnimationFrame(drawEdges)}
 function setConsole(tab){consoleTab=tab;all('[data-console]').forEach(b=>b.classList.toggle('active',b.dataset.console===tab));renderConsole()}
 function nodeIcon(type){let d=TYPES[type];return '<span class="node-icon '+d.color+'">'+icon(d.icon,19)+'</span>'}
 function renderLibrary(){const query=$('nodeSearch').value.trim().toLowerCase();$('nodeLibrary').innerHTML=['Core','AI','Logic','Tools'].map(cat=>{let items=Object.entries(TYPES).filter(([k,t])=>t.category===cat&&[k,t.label,t.description].join(' ').toLowerCase().includes(query));return items.length?'<div class="library-section">'+cat+' <span>'+items.length+'</span></div>'+items.map(([k,t])=>'<div class="library-node" role="button" tabindex="0" draggable="true" data-type="'+k+'">'+nodeIcon(k)+'<div class="lib-info"><strong>'+t.label+'</strong><small>'+esc(t.description)+'</small></div><span class="drag-dots">⠿</span></div>').join(''):''}).join('')||'<p class="field-hint">No matching nodes.</p>';all('.library-node').forEach(el=>{el.addEventListener('dragstart',e=>{e.dataTransfer.setData('agentforge/type',el.dataset.type);e.dataTransfer.effectAllowed='copy'});el.addEventListener('click',()=>addNode(el.dataset.type));el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();addNode(el.dataset.type)}})})}
@@ -205,7 +213,7 @@ function tidyCanvas(){
  toast('Nodes arranged · Undo to restore positions');
 }
 $('arrangeBtn').onclick=tidyCanvas;
-function addNode(type,pos){if(!Object.hasOwn(TYPES,type))return;if(activeView!=='editor')setView('editor');const rect=$('canvas').getBoundingClientRect();let x=pos?(pos.x-rect.left-pan.x)/zoom-108:(rect.width*.5-pan.x)/zoom-108;let y=pos?(pos.y-rect.top-pan.y)/zoom-55:(rect.height*.5-pan.y)/zoom-55;if(!pos){const collision=(px,py)=>graph.nodes.some(n=>px<n.x+234&&px+234>n.x&&py<n.y+170&&py+170>n.y);if(collision(x,y)){const candidates=[[0,-185],[0,185],[-245,-185],[245,-185],[-245,185],[245,185],[-245,0],[245,0],[0,-370],[0,370]];const place=candidates.find(([dx,dy])=>!collision(x+dx,y+dy));if(place){x+=place[0];y+=place[1]}}}const id=crypto.randomUUID?.()||'node-'+Date.now()+Math.random();pushChange(()=>{const count=graph.nodes.filter(n=>Math.abs(n.x-x)<25&&Math.abs(n.y-y)<25).length;graph.nodes.push({id,type,title:TYPES[type].label,x:Math.round(x+count*30),y:Math.round(y+count*30),config:copy(TYPES[type].defaults)});selected=id});toast(TYPES[type].label+' added');}
+function addNode(type,pos){if(!Object.hasOwn(TYPES,type))return;if(activeView!=='editor')setView('editor');const rect=$('canvas').getBoundingClientRect();let x=pos?(pos.x-rect.left-pan.x)/zoom-108:(rect.width*.5-pan.x)/zoom-108;let y=pos?(pos.y-rect.top-pan.y)/zoom-55:(rect.height*.5-pan.y)/zoom-55;if(!pos){const collision=(px,py)=>graph.nodes.some(n=>px<n.x+234&&px+234>n.x&&py<n.y+170&&py+170>n.y);if(collision(x,y)){const candidates=[[0,-185],[0,185],[-245,-185],[245,-185],[-245,185],[245,185],[-245,0],[245,0],[0,-370],[0,370]];const place=candidates.find(([dx,dy])=>!collision(x+dx,y+dy));if(place){x+=place[0];y+=place[1]}}}const id=crypto.randomUUID?.()||'node-'+Date.now()+Math.random();pushChange(()=>{const count=graph.nodes.filter(n=>Math.abs(n.x-x)<25&&Math.abs(n.y-y)<25).length;graph.nodes.push({id,type,title:TYPES[type].label,x:Math.round(x+count*30),y:Math.round(y+count*30),config:copy(TYPES[type].defaults)});selected=id});hideSheets();if(innerWidth<=850)fit();toast(TYPES[type].label+' added');}
 function cancelConnect(){connecting=null;previewEvent=null;$('connectHint').hidden=true;all('.port').forEach(p=>p.classList.remove('connecting'));drawEdges()}
 function portClick(id,port){if(runController)return;if(port!=='in'){cancelConnect();connecting={from:id,port};$('connectHint').hidden=false;all('.graph-node').find(n=>n.dataset.id===id)?.querySelector('[data-port="'+port+'"]')?.classList.add('connecting');return}if(!connecting){toast('Choose an output port first.');return}const e={...connecting,to:id};try{validate({...graph,edges:[...graph.edges,e]});pushChange(()=>graph.edges.push(e));toast('Nodes connected')}catch(err){toast(err.message)}cancelConnect()}
 const field=(name,label,value,kind='text',options=[],hint='')=>'<div class="field"><label for="field-'+name+'">'+label+'</label>'+(kind==='textarea'?'<textarea id="field-'+name+'" data-field="'+name+'">'+esc(value)+'</textarea>':kind==='select'?'<select id="field-'+name+'" data-field="'+name+'">'+options.map(v=>'<option value="'+esc(v)+'" '+(v===value?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>':kind==='range'?'<input type="range" min="0" max="2" step=".1" value="'+esc(value)+'" id="field-'+name+'" data-field="'+name+'"><span class="field-hint" id="rangeValue">'+esc(value)+'</span>':'<input id="field-'+name+'" data-field="'+name+'" value="'+esc(value)+'">')+(hint?'<span class="field-hint">'+esc(hint)+'</span>':'')+'</div>';
@@ -234,10 +242,10 @@ $('inspector').innerHTML='<div class="node-overview">'+nodeIcon(n.type)+'<div><s
  all('[data-remove-edge]').forEach(el=>el.onclick=()=>pushChange(()=>graph.edges.splice(Number(el.dataset.removeEdge),1)));
  $('deleteNode').onclick=()=>deleteSelected();$('duplicateNode').onclick=()=>pushChange(()=>{let id=crypto.randomUUID?.()||'node-'+Date.now();graph.nodes.push({...copy(n),id,x:n.x+35,y:n.y+35,title:n.title+' copy'});selected=id})
 }
-function deleteSelected(){if(!selected)return;const id=selected;pushChange(()=>{graph.edges=graph.edges.filter(e=>e.from!==id&&e.to!==id);graph.nodes=graph.nodes.filter(n=>n.id!==id);selected=null});cancelConnect()}
+function deleteSelected(){hideSheets();if(!selected)return;const id=selected;pushChange(()=>{graph.edges=graph.edges.filter(e=>e.from!==id&&e.to!==id);graph.nodes=graph.nodes.filter(n=>n.id!==id);selected=null});cancelConnect()}
 function render(){ dashboard?.render();$('workflowName').textContent=graph.name||'Untitled workflow';$('canvasName').textContent=graph.name||'Untitled workflow';$('nodeCount').textContent=graph.nodes.length+' node'+(graph.nodes.length===1?'':'s');$('onlineBtn').classList.toggle('enabled',opts.mode==='online');$('onlineLabel').textContent=opts.mode==='online'?'AI online':'Try online AI';$('modeLabel').textContent=opts.mode==='online'?hostedModel+' · Online':opts.mode==='ollama'?'Ollama · local AI':opts.mode==='live'?'Live model mode':'Demo mode';$('historyCount').textContent=history.length;renderNodes();renderInspector();updateButtons();if(activeView==='history')renderHistory();if(activeView==='playground')renderPlayground();$('memoryCount').textContent=Object.keys(memory).length;}
-function openModal(title,content){$('modalTitle').textContent=title;$('modalBody').innerHTML=content;$('modal').hidden=false;icons($('modal'));requestAnimationFrame(()=>$('modal').querySelector('input,button:not([data-close-modal])')?.focus())}
-function closeModal(){$('modal').hidden=true}
+function openModal(title,content){pro?.cancel();hideSheets();$('modalTitle').textContent=title;$('modalBody').innerHTML=content;$('modal').hidden=false;icons($('modal'));requestAnimationFrame(()=>$('modal').querySelector('input,button:not([data-close-modal])')?.focus())}
+function closeModal(){pro?.cancel();$('modal').hidden=true}
 function confirmModal(title,message,onConfirm){openModal(title,'<p>'+esc(message)+'</p><div class="modal-actions"><button class="button ghost" data-close-modal>Cancel</button><button class="button primary" id="confirmAction">Continue</button></div>');$('confirmAction').onclick=()=>{closeModal();onConfirm()}}
 function changeTemplate(name){
  if(name==='blank'){closeModal();workflowDialog();return}
@@ -281,16 +289,39 @@ function traceHTML(tool){
  if(tool.status==='running')return '<div class="tool-pending">'+icon('settings',13)+' Using '+esc(label)+'…</div>';
  return '<details class="tool-result '+(tool.status==='error'?'failed':'')+'"><summary>'+icon(tool.status==='error'?'x':'check',15)+'<strong>'+esc(label)+'</strong><span>'+esc(String(tool.result).split('\n')[0].slice(0,110))+'</span>'+icon('chevron',13)+'</summary><pre>'+esc(tool.result)+'</pre></details>';
 }
+function pauseAt(info){
+ paused=info;status='Paused';selected=info.id;
+ $('console').classList.remove('collapsed');$('stepBar').hidden=false;
+ $('stepIndex').textContent='Step '+info.position+' of '+info.total+' · Before execution';
+ $('stepName').textContent=info.title;
+ $('nextBtn').textContent=info.position===info.total?'Finish':'Next step';
+ setConsole('output');render();renderConsole();
+ const n=graph.nodes.find(n=>n.id===info.id);
+ if(n){
+   const canvas=$('canvas');
+   pan={x:canvas.clientWidth/2-(n.x+108)*zoom,y:canvas.clientHeight/2-(n.y+80)*zoom};applyView();
+ }
+}
+function clearPause(){
+ paused=null;$('stepBar').hidden=true;
+}
+function advance(all){
+ if(!paused||!debuggerGate)return;
+ clearPause();status='Running';debuggerGate.resume(all);
+}
+$('resumeBtn').onclick=()=>advance(true);
+$('nextBtn').onclick=()=>advance(false);
 function renderConsole(){
  $('runStatus').textContent=status;$('runStatus').className='run-status '+(status==='Completed'?'success':status==='Failed'?'error':status==='Running'?'running':'');$('logCount').textContent=events.length;
  const el=$('consoleContent');if(consoleTab==='logs'){el.innerHTML=events.length?events.map(e=>e.tool?traceHTML(e.tool):'<div class="log-row"><span>'+new Date(e.time).toLocaleTimeString()+'</span><span class="log-status '+e.status+'">'+esc(e.status.toUpperCase())+'</span><span>'+esc(graph.nodes.find(n=>n.id===e.id)?.title||e.id)+(e.error?' — '+esc(e.error):'')+'</span></div>').join(''):'<span class="console-empty-icon">'+icon('list',25)+'</span><p>No execution logs yet.</p>'}
+ else if(paused)el.innerHTML='<div class="result-block"><header>'+icon('step')+' Incoming value · '+esc(paused.title)+'</header><pre>'+esc(paused.input||'(empty)')+'</pre></div>';
  else if(runError)el.innerHTML='<div class="result-block"><header style="color:#ff9d9d">'+icon('x')+' Execution failed</header><pre>'+esc(runError)+'</pre></div>';
  else if(outputs.length)el.innerHTML=outputs.map(o=>'<div class="result-block"><header>'+icon('check')+' '+esc(o.title)+'</header><pre>'+esc(o.value)+'</pre></div>').join('');
  else if(status==='Running'&&streamedText)el.innerHTML='<div class="result-block"><header>'+icon('spark')+' '+esc(streamedNode)+' <span class="stream-indicator">Streaming</span></header><pre>'+esc(streamedText)+'<span class="stream-cursor">▍</span></pre></div>';
  else if(status==='Running')el.innerHTML='<span class="console-empty-icon">'+icon('spark',25)+'</span><p>Executing workflow…</p>';
  else if(status==='Completed')el.innerHTML='<span class="console-empty-icon">'+icon('check',25)+'</span><p>Workflow completed without an active Output node.</p>';
  else el.innerHTML='<span class="console-empty-icon">'+icon('terminal',25)+'</span><p>Run your workflow to see results here.</p><button class="text-button" id="quickRun">Run now <span>↵</span></button>';
- if(consoleTab==='output'){
+ if(consoleTab==='output'&&!paused){
    const traces=events.filter(e=>e.tool&&e.tool.status!=='running').map(e=>traceHTML(e.tool));
    if(status==='Running'&&events.at(-1)?.tool?.status==='running')traces.push(traceHTML(events.at(-1).tool));
    if(traces.length)el.insertAdjacentHTML('afterbegin','<div class="tool-results">'+traces.join('')+'</div>');
@@ -321,21 +352,27 @@ async function searchAdapter(args){
  const response=await fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:args.query,limit:args.limit}),signal:args.signal});
  const data=await response.json();if(!response.ok)throw Error(data.error||'Search failed.');return data.text;
 }
-async function runWorkflow(approved=false){
+async function runWorkflow(approved=false,debug=false){
  if(runController){runController.abort();return}
  if(playController){toast('Stop the playground response first.');return}
  if(!graph.nodes.some(n=>n.type==='input')){toast('Add an Input node to start.');return}
  if(approved!==true&&approved!=='reviewed'&&opts.mode!=='demo'&&graph.nodes.some(n=>n.config.reviewPersonalData===true)){
-   return confirmModal('Review résumé details','Remove contact details and private information before running. The model will receive your input. Workflow text and run history are saved in this browser.',()=>runWorkflow('reviewed'));
+   return confirmModal('Review résumé details','Remove contact details and private information before running. The model will receive your input. Workflow text and run history are saved in this browser.',()=>runWorkflow('reviewed',debug));
  }
  const tools=graph.nodes.filter(n=>['search','api'].includes(n.type)||usesWiki(n));
  if(opts.mode==='online'&&graph.nodes.filter(n=>n.type==='agent').length>6)return toast('Online workflows support up to six agent nodes.');
- if(tools.length&&approved!==true){const destinations=tools.map(n=>n.type==='agent'?'Wikipedia (automatic lookup)':n.type==='search'?(n.config.provider==='brave'?'Brave Search':'Wikipedia'):(n.config.method||'GET')+' '+(n.config.url||'')).join('; ');confirmModal('Run external tools?','The workflow can send node inputs to external services: '+destinations+'. Only proceed if you trust these destinations and the input contains no secrets.',()=>runWorkflow(true));return}
+ if(tools.length&&approved!==true){const destinations=tools.map(n=>n.type==='agent'?'Wikipedia (automatic lookup)':n.type==='search'?(n.config.provider==='brave'?'Brave Search':'Wikipedia'):(n.config.method||'GET')+' '+(n.config.url||'')).join('; ');confirmModal('Run external tools?','The workflow can send node inputs to external services: '+destinations+'. Only proceed if you trust these destinations and the input contains no secrets.',()=>runWorkflow(true,debug));return}
  runController=new AbortController();const started=Date.now();events=[];outputs=[];runError='';streamedText='';streamedNode='';status='Running';
- if(activeView==='playground')setView('editor');$('console').classList.remove('collapsed');$('runBtn').innerHTML=icon('stop')+' Stop';$('runBtn').ariaLabel='Stop run';setConsole('output');render();const snapshot=copy(graph),connection=copy(opts);
- try{const result=await execute(snapshot,{mode:connection.mode==='demo'?'demo':'live',agent:args=>provider(args,connection),search:searchAdapter,api:requestAPI,memory,signal:runController.signal,stepDelay:connection.mode==='demo'?180:0,demoStreaming:connection.mode==='demo',onChunk:({id,delta})=>{const title=snapshot.nodes.find(n=>n.id===id)?.title||id;if(streamedNode!==title){streamedNode=title;streamedText=''}streamedText+=delta;if(!streamPaint)streamPaint=requestAnimationFrame(()=>{streamPaint=0;if(runController&&consoleTab==='output')renderConsole()})},onEvent:e=>{events.push(e);renderNodes();renderConsole()}});outputs=result.outputs;memory=result.memory;if(!save('agentforge-memory-v2',memory))toast('Memory could not be saved.');status='Completed';}
+ if(activeView!=='editor')setView('editor');
+ hideSheets();cancelConnect();
+ debuggerGate=debug?stepGate(runController.signal,pauseAt):null;
+ $('debugBtn').disabled=true;$('generateBtn').disabled=true;
+ $('console').classList.remove('collapsed');$('runBtn').innerHTML=icon('stop')+' Stop';$('runBtn').ariaLabel='Stop run';setConsole('output');render();const snapshot=copy(graph),connection=copy(opts);
+ try{const result=await execute(snapshot,{beforeStep:debuggerGate?.beforeStep,mode:connection.mode==='demo'?'demo':'live',agent:args=>provider(args,connection),search:searchAdapter,api:requestAPI,memory,signal:runController.signal,stepDelay:connection.mode==='demo'?180:0,demoStreaming:connection.mode==='demo',onChunk:({id,delta})=>{const title=snapshot.nodes.find(n=>n.id===id)?.title||id;if(streamedNode!==title){streamedNode=title;streamedText=''}streamedText+=delta;if(!streamPaint)streamPaint=requestAnimationFrame(()=>{streamPaint=0;if(runController&&consoleTab==='output')renderConsole()})},onEvent:e=>{events.push(e);renderNodes();renderConsole()}});outputs=result.outputs;memory=result.memory;if(!save('agentforge-memory-v2',memory))toast('Memory could not be saved.');status='Completed';}
  catch(err){runError=runController.signal.aborted?'Run cancelled.':err.message;status=runController.signal.aborted?'Cancelled':'Failed'}
- history.unshift({workflowId:book.active,duration:Date.now()-started,name:snapshot.name,time:new Date(started).toISOString(),status,mode:connection.mode,events:copy(events),outputs:copy(outputs),error:runError});history=history.slice(0,30);save('agentforge-history-v1',history);runController=null;$('runBtn').innerHTML=icon('play')+' Run<span class="run-suffix"> workflow</span> <kbd>⌘↵</kbd>';$('runBtn').ariaLabel='Run workflow';setConsole('output');render();toast(status==='Completed'?'Workflow completed':status)
+ const wasDebugging=!!debuggerGate;clearPause();debuggerGate=null;
+ $('debugBtn').disabled=false;$('generateBtn').disabled=false;
+ history.unshift({workflowId:book.active,duration:Date.now()-started,name:snapshot.name,time:new Date(started).toISOString(),status,mode:connection.mode,events:copy(events),outputs:copy(outputs),error:runError});history=history.slice(0,30);save('agentforge-history-v1',history);runController=null;$('runBtn').innerHTML=icon('play')+' Run<span class="run-suffix"> workflow</span> <kbd>⌘↵</kbd>';$('runBtn').ariaLabel='Run workflow';setConsole('output');render();if(wasDebugging)requestAnimationFrame(fit);toast(status==='Completed'?'Workflow completed':status)
 }
 function usesWiki(n){return opts.mode==='online'&&n?.type==='agent'&&n.config.tools===toolSets[2]}
 function renderPlayground(){
@@ -409,14 +446,22 @@ function settings(){
 function exportGraph(){const blob=new Blob([JSON.stringify({...graph,version:1},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(graph.name||'workflow').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Workflow exported')}
 $('canvas').addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('agentforge/type')){e.preventDefault();e.dataTransfer.dropEffect='copy'}});$('canvas').addEventListener('drop',e=>{e.preventDefault();addNode(e.dataTransfer.getData('agentforge/type'),{x:e.clientX,y:e.clientY})});$('canvas').addEventListener('pointerdown',e=>{if(e.target.closest('.canvas-toolbar,.minimap,.connect-hint,.port,.edge')||e.button===2)return;if(!e.target.closest('.graph-node')||panMode||spaceDown){drag={type:'pan',startX:e.clientX,startY:e.clientY,x:pan.x,y:pan.y,changed:false};$('canvas').setPointerCapture(e.pointerId)}});
 $('canvas').addEventListener('pointermove',e=>{if(connecting){previewEvent={clientX:e.clientX,clientY:e.clientY};drawEdges()}if(!drag)return;let dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;if(Math.abs(dx)+Math.abs(dy)>3&&!drag.changed){drag.changed=true;if(drag.type==='node')remember()}if(drag.type==='node'){const n=graph.nodes.find(n=>n.id===drag.id);if(!n)return;n.x=Math.round(drag.x+dx/zoom);n.y=Math.round(drag.y+dy/zoom);drag.el.style.left=n.x+'px';drag.el.style.top=n.y+'px';drawEdges()}else{pan.x=drag.x+dx;pan.y=drag.y+dy;applyView()}});
-function endDrag(){if(!drag)return;if(drag.type==='node'&&drag.changed){persist();updateButtons()}else if(drag.type==='pan'&&!drag.changed&&!connecting){selected=null;render()}drag=null}
+function endDrag(){if(!drag)return;
+ if(drag.type==='node'&&!drag.changed&&innerWidth<=850&&!connecting){showSheet('inspector')}
+ if(drag.type==='node'&&drag.changed){persist();updateButtons()}else if(drag.type==='pan'&&!drag.changed&&!connecting){selected=null;render()}drag=null}
 $('canvas').addEventListener('pointerup',endDrag);$('canvas').addEventListener('pointercancel',endDrag);
 $('canvas').addEventListener('wheel',e=>{e.preventDefault();const r=$('canvas').getBoundingClientRect();setZoom(zoom*Math.exp(-e.deltaY*.0014),e.clientX-r.left,e.clientY-r.top)},{passive:false});
-$('nodeSearch').addEventListener('input',renderLibrary);$('emptyAdd').onclick=()=>addNode('input');$('workflowName').onclick=()=>{openModal('Rename workflow',field('rename','Workflow name',graph.name)+'<div class="modal-actions"><button class="button ghost" data-close-modal>Cancel</button><button class="button primary" id="renameSave">Save</button></div>');$('renameSave').onclick=()=>{const name=$('field-rename').value.trim();if(name)pushChange(()=>graph.name=name);closeModal()}};$('templatesBtn').onclick=openTemplates;$('newBtn').onclick=()=>changeTemplate('blank');$('runBtn').onclick=runWorkflow;$('exportBtn').onclick=exportGraph;$('importBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>2e6)throw Error('Workflow exceeds the 2 MB import limit.');let imported=JSON.parse(await f.text());validate(imported);if(typeof imported.name!=='string')imported.name='Imported workflow';switchGraph({type:'create',graph:{name:imported.name,nodes:imported.nodes,edges:imported.edges}})}catch(err){toast('Import failed: '+err.message)}e.target.value=''};all('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));all('[data-console]').forEach(b=>b.onclick=()=>setConsole(b.dataset.console));$('undoBtn').onclick=()=>restore('undo');$('redoBtn').onclick=()=>restore('redo');$('fitBtn').onclick=fit;$('resetZoom').onclick=fit;$('plusZoom').onclick=()=>setZoom(zoom+.15);$('minusZoom').onclick=()=>setZoom(zoom-.15);
+$('nodeSearch').addEventListener('input',renderLibrary);$('emptyAdd').onclick=()=>addNode('input');$('workflowName').onclick=()=>{openModal('Rename workflow',field('rename','Workflow name',graph.name)+'<div class="modal-actions"><button class="button ghost" data-close-modal>Cancel</button><button class="button primary" id="renameSave">Save</button></div>');$('renameSave').onclick=()=>{const name=$('field-rename').value.trim();if(name)pushChange(()=>graph.name=name);closeModal()}};$('templatesBtn').onclick=openTemplates;$('newBtn').onclick=()=>changeTemplate('blank');$('runBtn').onclick=runWorkflow;$('exportBtn').onclick=()=>pro.exportOptions();$('importBtn').onclick=()=>$('fileInput').click();$('fileInput').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(f.size>2e6)throw Error('Workflow exceeds the 2 MB import limit.');let imported=JSON.parse(await f.text());validate(imported);if(typeof imported.name!=='string')imported.name='Imported workflow';switchGraph({type:'create',graph:{name:imported.name,nodes:imported.nodes,edges:imported.edges}})}catch(err){toast('Import failed: '+err.message)}e.target.value=''};all('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));all('[data-console]').forEach(b=>b.onclick=()=>setConsole(b.dataset.console));$('undoBtn').onclick=()=>restore('undo');$('redoBtn').onclick=()=>restore('redo');$('fitBtn').onclick=fit;$('resetZoom').onclick=fit;$('plusZoom').onclick=()=>setZoom(zoom+.15);$('minusZoom').onclick=()=>setZoom(zoom-.15);
 function choosePan(state){panMode=state;$('pointerMode').classList.toggle('active',!state);$('panMode').classList.toggle('active',state);$('canvas').classList.toggle('pan-mode',state)}$('pointerMode').onclick=()=>choosePan(false);$('panMode').onclick=()=>choosePan(true);
-$('cancelConnect').onclick=cancelConnect;$('deselectBtn').onclick=()=>{selected=null;render()};$('settingsBtn').onclick=settings;$('memoryBtn').onclick=openMemory;$('helpBtn').onclick=()=>openModal('How to build a workflow','<p><strong>1. Add nodes</strong><br>Click a node in the library or drag it onto the canvas.</p><p><strong>2. Connect nodes</strong><br>Click an output port, then click an input port. Conditions have true and false outputs. Click a connection to remove it. Use Shift + A to arrange the graph and click the map to recenter it. Tab to a node and use the arrow keys to move it.</p><p><strong>3. Configure</strong><br>Select any node to edit its settings in the inspector.</p><p><strong>4. Run</strong><br>Use Run workflow to execute the directed graph. Demo mode is deterministic and does not call AI.</p><div class="field-divider"></div><p><kbd>Ctrl/⌘ + Enter</kbd> Run · <kbd>Del</kbd> Delete · <kbd>Ctrl/⌘ + Z</kbd> Undo · <kbd>Space</kbd> Pan · <kbd>/</kbd> Search</p>');$('toggleConsole').onclick=()=>{$('console').classList.toggle('collapsed');$('toggleConsole').style.transform=$('console').classList.contains('collapsed')?'rotate(180deg)':''};$('copyOutput').onclick=async()=>{if(!outputs.length){toast('No output to copy');return}try{await navigator.clipboard.writeText(outputs.map(o=>o.value).join('\n\n'));toast('Output copied')}catch{toast('Clipboard unavailable')}};$('clearOutput').onclick=()=>{if(runController)return;outputs=[];events=[];runError='';status='Ready';renderConsole();renderNodes()};$('clearHistory').onclick=()=>confirmModal('Clear run history?','This removes all saved run history from this browser.',()=>{history=[];save('agentforge-history-v1',history);renderHistory();dashboard.render()});
+$('cancelConnect').onclick=cancelConnect;$('deselectBtn').onclick=()=>{hideSheets();selected=null;render()};$('settingsBtn').onclick=settings;$('memoryBtn').onclick=openMemory;$('helpBtn').onclick=()=>openModal('How to build a workflow','<p><strong>1. Add nodes</strong><br>Click a node in the library or drag it onto the canvas.</p><p><strong>2. Connect nodes</strong><br>Click an output port, then click an input port. Conditions have true and false outputs. Click a connection to remove it. Use Shift + A to arrange the graph and click the map to recenter it. Tab to a node and use the arrow keys to move it.</p><p><strong>3. Configure</strong><br>Select any node to edit its settings in the inspector.</p><p><strong>4. Run</strong><br>Use Run workflow to execute the directed graph. Demo mode is deterministic and does not call AI.</p><div class="field-divider"></div><p><kbd>Ctrl/⌘ + Enter</kbd> Run · <kbd>Del</kbd> Delete · <kbd>Ctrl/⌘ + Z</kbd> Undo · <kbd>Space</kbd> Pan · <kbd>/</kbd> Search</p>');$('toggleConsole').onclick=()=>{$('console').classList.toggle('collapsed');$('toggleConsole').style.transform=$('console').classList.contains('collapsed')?'rotate(180deg)':''};$('copyOutput').onclick=async()=>{if(!outputs.length){toast('No output to copy');return}try{await navigator.clipboard.writeText(outputs.map(o=>o.value).join('\n\n'));toast('Output copied')}catch{toast('Clipboard unavailable')}};$('clearOutput').onclick=()=>{if(runController)return;outputs=[];events=[];runError='';status='Ready';renderConsole();renderNodes()};$('clearHistory').onclick=()=>confirmModal('Clear run history?','This removes all saved run history from this browser.',()=>{history=[];save('agentforge-history-v1',history);renderHistory();dashboard.render()});
 $('modal').addEventListener('click',e=>{if(e.target.closest('[data-close-modal]'))closeModal()});
-document.addEventListener('keydown',e=>{const typing=e.target.matches('input,textarea,select,[contenteditable]');if(e.key==='Escape'){if(!$('modal').hidden)closeModal();else cancelConnect();return}if(!$('modal').hidden||!$('dashboard').hidden||!$('launch').hidden)return;if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();if(activeView==='playground')$('playForm').requestSubmit();else runWorkflow();return}if(typing||!$('modal').hidden||activeView!=='editor')return;if(e.key.toLowerCase()==='a'&&e.shiftKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();tidyCanvas();return}if(e.key===' '){spaceDown=true;e.preventDefault();$('canvas').classList.add('pan-mode')}if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();deleteSelected()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();restore(e.shiftKey?'redo':'undo')}if(e.key==='/'){e.preventDefault();$('nodeSearch').focus()}});
+document.addEventListener('keydown',e=>{const typing=e.target.matches('input,textarea,select,[contenteditable]');if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
+ e.preventDefault();
+ if(!$('modal').hidden){if($('cmdSearch'))closeModal();return}
+ if(!$('launch').hidden){window.history.pushState(null,'','#workspace');enter('#workspace')}
+ pro.palette();return
+}
+if(e.key==='Escape'){if(!$('modal').hidden)closeModal();else if(!$('sheetShade').hidden)hideSheets();else cancelConnect();return}if(!$('modal').hidden||!$('dashboard').hidden||!$('launch').hidden)return;if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();if(activeView==='playground')$('playForm').requestSubmit();else runWorkflow();return}if(typing||!$('modal').hidden||activeView!=='editor')return;if(e.key.toLowerCase()==='a'&&e.shiftKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();tidyCanvas();return}if(e.key===' '){spaceDown=true;e.preventDefault();$('canvas').classList.add('pan-mode')}if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();deleteSelected()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();restore(e.shiftKey?'redo':'undo')}if(e.key==='/'){e.preventDefault();if(innerWidth<=850)showSheet('library');$('nodeSearch').focus()}});
 document.addEventListener('keyup',e=>{if(e.key===' '){spaceDown=false;$('canvas').classList.toggle('pan-mode',panMode)}});window.addEventListener('blur',()=>{spaceDown=false;drag=null;$('canvas').classList.toggle('pan-mode',panMode)});window.addEventListener('resize',drawMiniMap);
 $('homeBtn').onclick=()=>home();
 dashboard=mountDashboard({icon,esc,navigate,toast,connect:onlineSettings,
@@ -425,6 +470,52 @@ dashboard=mountDashboard({icon,esc,navigate,toast,connect:onlineSettings,
  confirm:(title,body,send)=>{openModal(title,body);$('docApprove').onclick=()=>{closeModal();send()}}
 });
 icons();choosePan(false);renderLibrary();render();renderConsole();
+function hideSheets(){
+ $('app').classList.remove('sheet-inspector','sheet-library');$('sheetShade').hidden=true;
+}
+function showSheet(name){
+ hideSheets();
+ if(innerWidth>850||runController)return;
+ $('app').classList.add('sheet-'+name);$('sheetShade').hidden=false;
+ if(name==='inspector')$('rightPanel').scrollTop=0;
+}
+$('sheetShade').onclick=hideSheets;
+$('addMobile').onclick=()=>showSheet('library');
+$('closeLibrary').onclick=hideSheets;
+$('debugBtn').onclick=()=>runWorkflow(false,true);
+$('shareBtn').onclick=()=>pro.share();
+$('generateBtn').onclick=()=>pro.generate();
+$('commandBtn').onclick=()=>pro.palette();
+window.addEventListener('resize',()=>{if(innerWidth>850)hideSheets()});
+function commands(){
+ const edit=fn=>()=>{if($('app').hidden)openStudio();else if(activeView!=='editor')setView('editor');fn()};
+ return [
+  ['Generate workflow','spark',()=>pro.generate()],
+  ['Open editor','workflow',()=>openStudio()],
+  ['New workflow','plus',()=>workflowDialog()],
+  ['Share workflow','link',()=>pro.share()],
+  ['Export JSON or code','code',()=>pro.exportOptions()],
+  ['Run workflow','play',edit(()=>runWorkflow()),'Ctrl ↵'],
+  ['Debug step by step','step',edit(()=>runWorkflow(false,true))],
+  ['Auto arrange nodes','arrange',edit(tidyCanvas),'Shift A'],
+  ['Undo','undo',edit(()=>restore('undo')),'Ctrl Z'],
+  ['Redo','redo',edit(()=>restore('redo'))],
+  ['Fit canvas','fit',edit(fit)],
+  ['Rename workflow','edit',edit(()=>$('workflowName').click())],
+  ['Import workflow','upload',()=>$('fileInput').click()],
+  ['Model settings','settings',settings],
+  ['Online AI','spark',onlineSettings],
+  ['Agent playground','chat',()=>openStudio('playground')],
+  ...[['overview','Overview','grid'],['workflows','Saved workflows','workflow'],['templates','Templates','layers'],['documents','PDF chat','file'],['runs','Run history','clock']].map(([id,text,sym])=>[text,sym,()=>home(id)]),
+  ...Object.entries(TYPES).map(([type,d])=>['Add '+d.label+' node',d.icon,edit(()=>addNode(type))]),
+  ...graph.nodes.map(n=>['Edit '+n.title,TYPES[n.type].icon,edit(()=>{selected=n.id;render();if(innerWidth<=850)showSheet('inspector')})])
+ ];
+}
+pro=installStudio({icon,esc,modal:openModal,close:closeModal,toast,connect:onlineSettings,commands,
+ provider:args=>provider(args,copy(opts)),exportJSON:exportGraph,
+ save:g=>switchGraph({type:'create',graph:g}),
+ state:()=>({graph,mode:opts.mode,endpoint:opts.endpoint,model:graph.nodes.find(n=>n.type==='agent')?.config.model||'gpt-4o-mini',
+ busy:Boolean(checking||runController||playController||dashboard.busy())})});
 const landing=$('launch');
 // Refresh the library only in a resting UI. Never replace unsaved edits or a running graph.
 function syncBook(){
@@ -446,6 +537,7 @@ function enter(hash){
  if(!read(BOOK_KEY,null))persist();
  dashboard.show(({'#library':'templates','#pdf':'documents'})[hash]||'overview');
  if(hash==='#models')settings();
+ if(hash==='#generate'){window.history.replaceState(null,'','#workspace');pro.generate()}
 }
 const route=mountLaunch({root:landing,icon,
  open:enter,
@@ -462,7 +554,11 @@ function routeChange(){
  }
  cancelConnect();closeModal();
  $('dashboard').hidden=true;$('app').hidden=true;
- route(location.hash);
+ if(location.hash.startsWith('#share=')){
+   const hash=location.hash;
+   window.history.replaceState(null,'',location.pathname+'#workspace');
+   enter('#workspace');pro.receive(hash);
+ }else route(location.hash);
  document.title=landing.hidden?'AgentForge — Workflow Studio':'AgentForge — Visual AI workflow builder';
 }
 window.addEventListener('hashchange',routeChange);

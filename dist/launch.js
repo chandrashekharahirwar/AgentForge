@@ -65,16 +65,16 @@ export function mountLaunch({root,icon,open,create}){
   const box=(id,symbol,label,body,caption)=>'<div class="sample-box" id="'+id+'"><div class="sample-head">'+icon(symbol,17)+label+'<i></i></div><div class="sample-value">'+body+'</div><small>'+caption+'</small></div>';
   root.innerHTML=`
     <header class="site-bar"><div class="site-inner">${brand}
-      <nav aria-label="Explore AgentForge"><a href="#demo">Live demo</a><a href="#templates">Templates</a><a href="#guide">How it works</a></nav>
+      <nav aria-label="Explore AgentForge"><a href="#generate">Generate</a><a href="#demo">Live demo</a><a href="#templates">Templates</a><a href="#guide">How it works</a></nav>
       <div>${git}<a class="launch-cta light-btn" href="#workspace">Open workspace ${icon('arrowUp',15)}</a></div>
     </div></header>
     <main>
       <section class="intro">
         <div class="hero-copy">
-          <a class="release-link" href="${github}#whats-new" target="_blank" rel="noopener noreferrer"><span>v3.2</span> Four new agent templates ${icon('arrow',14)}</a>
+          <a class="release-link" href="${github}#whats-new" target="_blank" rel="noopener noreferrer"><span>v3.3</span> AI workflow generator ${icon('arrow',14)}</a>
           <h1>Build AI workflows.<br><em>See every step.</em></h1>
           <p>Connect agents, tools and data on a visual canvas. <br>Run a workflow and inspect every result as it happens.</p>
-          <div class="hero-actions" id="demo-controls"><a class="launch-cta" href="#workspace">Start building ${icon('arrow',18)}</a>
+          <div class="hero-actions" id="demo-controls"><a class="launch-cta" href="#generate">Generate workflow ${icon('arrow',18)}</a>
           <button type="submit" class="launch-cta demo-launch" form="example-form">${icon('play',18)} Run demo</button></div>
         </div>
         <form id="example-form">
@@ -131,7 +131,7 @@ export function mountLaunch({root,icon,open,create}){
   };
   for (const button of root.querySelectorAll('[data-recipe]'))button.onclick=()=>create(button.dataset.recipe);
   return hash=>{
-    if(['#workspace','#library','#pdf','#models'].includes(hash))return open(hash);
+    if(['#workspace','#library','#pdf','#models','#generate'].includes(hash))return open(hash);
     root.hidden=false;
     root.scrollTop=0;
     const target={'#demo':'example-form','#templates':'templates','#guide':'guide'}[hash];

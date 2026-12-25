@@ -1,0 +1,136 @@
+/* Editor tools and keyboard navigation */
+.studio-strip,.step-bar,.studio-strip button,.palette-key,.idea-list,.idea-list button,.pro-checkbox,.provider-band,.plan-steps li,.export-list button,#cmdList button{display:flex;align-items:center}
+.studio-strip{background:var(--rail);border-bottom:1px solid var(--rule);padding:6px 11px;gap:6px;flex:none}
+.studio-strip button,.idea-list button{gap:7px;font-size:13px;font-weight:550;background:transparent;border:1px solid transparent;border-radius:7px;padding:7px 10px;color:var(--dim)}
+.studio-strip button:hover,.idea-list button:hover{color:var(--ink);background:var(--row);border-color:var(--rule)}
+#generateBtn,#dashboard .generate-shortcut{color:var(--lav);background:var(--highlight);border:1px solid #9972fb40}
+#commandBtn{margin-left:auto}
+.studio-strip kbd,.palette-key kbd,#cmdList kbd{background:none;border:0;color:inherit;white-space:nowrap;opacity:.9;box-shadow:none;padding:0;font:11px var(--mono)}
+.studio-strip #addMobile,#closeLibrary{display:none}
+#dashboard .palette-key{background:transparent;font-size:12px;color:var(--dim);gap:9px}
+.step-bar{border-top:1px solid #9c81ec66;gap:10px;padding:10px 15px;background:var(--highlight);color:var(--ink);flex:none}
+.step-bar>div{flex:1;min-width:0}
+.step-bar strong,.step-bar small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.step-bar small{color:var(--lav);margin-bottom:3px;font-size:11px}
+.step-bar .button{font-size:13px;padding:8px 12px}
+#stepBar:not([hidden])~.console .console-content{padding-top:9px}
+#app:has(#stepBar:not([hidden])) .graph-node.selected{border-color:#eabb67;box-shadow:0 0 0 3px #dfa73738}
+#app:has(#stepBar:not([hidden])) .console{height:clamp(126px,19vh,202px)}
+#app:has(#stepBar:not([hidden])) .console.collapsed{height:45px}
+#app:has(#stepBar:not([hidden])) .run-status{color:#ecb965}
+.studio-window .modal{width:min(540px,calc(100% - 26px));background:var(--sheet);border:1px solid var(--rule);color:var(--ink);max-height:90dvh}
+.studio-window .modal-body,.studio-window #modalBody{color:var(--ink)}
+.studio-window #modalBody p{font-size:13px;color:var(--dim);line-height:1.55;overflow-wrap:anywhere}
+.pro-label{display:block;font-weight:600;font-size:14px;color:var(--ink);margin:12px 0 9px}
+.pro-label:first-child{margin-top:0}
+.plan-input{display:block;width:100%;color:var(--ink);background:var(--desk);border:1px solid var(--rule);border-radius:11px;line-height:1.55;padding:13px;resize:vertical;outline:none}
+.plan-input:focus{outline:none;border-color:#9473ef;box-shadow:0 0 0 3px #8c60e622}
+.idea-list{flex-wrap:wrap;gap:7px;margin:12px 0 19px}
+.idea-list button{border-color:var(--rule);font-size:12px;color:var(--ink);padding:6px 10px}
+.idea-list svg,.provider-band svg,.plan-steps svg,#cmdList svg,.export-list svg{color:var(--lav);flex:none}
+.provider-band{padding:15px;gap:12px;align-items:flex-start;background:var(--row);border:1px solid var(--rule);border-radius:11px}
+#modalBody .provider-band p{margin:4px 0 0;font-size:12px}
+.inline-info:not(:empty){font-size:13px;line-height:1.5;color:var(--lav);margin:12px 0}
+.pro-actions{gap:10px;flex-wrap:wrap}
+.plan-head{display:flex;flex-direction:column;gap:6px}
+.plan-head>strong{font:750 23px Manrope,sans-serif;letter-spacing:-.6px;overflow-wrap:anywhere}
+.plan-head>span{font-size:12px;font-weight:600;color:var(--lav)}
+.plan-head>small,.export-list small,.plan-steps small{color:var(--dim);font-size:12px;display:block;line-height:1.6}
+.plan-steps{list-style:none;padding:0;margin:15px 0;max-height:32dvh;overflow:auto}
+.plan-steps li{padding:7px 0;gap:13px;position:relative;overflow-wrap:anywhere}
+.plan-steps li>span{background:var(--highlight);border-radius:10px;width:36px;height:36px;display:grid;place-items:center;flex:none}
+.plan-steps li+li:before{position:absolute;left:17px;top:-8px;content:'';height:16px;border-left:1px solid var(--lav);opacity:.55}
+.plan-json{border:1px solid var(--rule);border-radius:10px;font-size:13px;margin:10px 0 14px}
+.plan-json summary{padding:12px;cursor:pointer}
+.plan-json pre{margin:0 0 6px;overflow:auto;max-height:27dvh;background:var(--desk);white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;font:12px/1.55 var(--mono)}
+.studio-window #modalBody p.pro-warning{padding:12px;border:1px solid #e2b96155;background:#dfad4012;border-radius:9px;color:var(--ink)}
+.pro-checkbox{gap:10px;margin:16px 0 8px;font-weight:600;cursor:pointer}
+.pro-checkbox input{accent-color:#8862ed;width:17px;height:17px}
+.export-list,#cmdList{display:grid;gap:7px;margin:10px 0 17px}
+.export-list button,#cmdList button{gap:14px;background:var(--desk);padding:15px;text-align:left;border:1px solid var(--rule);border-radius:10px;color:var(--ink);overflow-wrap:anywhere}
+.export-list button:hover,#cmdList button[aria-selected="true"],#cmdList button:hover{background:var(--highlight);border-color:#9466f35e}
+.export-list button svg:last-child,#cmdList kbd{margin-left:auto}
+#cmdList{overflow:auto;max-height:48dvh;gap:3px;margin-bottom:10px}
+#cmdList button{padding:10px 12px;background:transparent;border-color:transparent}
+#modalBody p.key-help{margin:10px 0 0;font-size:12px}
+@media(max-width:1200px){#commandBtn span:last-of-type,.palette-key kbd{display:none}}
+@media(max-width:1100px){#launch .site-bar nav{gap:14px;padding-left:0}#launch .site-bar nav a:nth-child(2){display:none}#commandBtn kbd{display:none}.studio-strip{gap:1px;padding:5px}.studio-strip button{gap:4px;padding:7px;font-size:12px}}
+@media(max-height:780px){#app .canvas{min-height:160px}#app .console:not(.collapsed){height:145px}#app .minimap{display:none}}
+/* On a touch screen the canvas gets the full width. Editing panels slide over it on demand. */
+@media(max-width:850px){
+ #app{height:100dvh;position:relative}
+ #app .workspace{display:flex;min-height:0;flex-direction:column;overflow:hidden}
+ #app .studio{flex:1}
+ #app .studio-actions{display:flex}
+ #app .studio-actions #fitBtn,#app .studio-actions #helpBtn{display:none}
+ #app .studio-bar{height:44px;flex-shrink:0}
+ #app .left-panel,#app .right-panel{display:none}
+ #sheetShade{position:fixed;inset:0;background:#09081595;z-index:12}
+ #app.sheet-inspector .workspace .right-panel,#app.sheet-library .workspace .left-panel{position:fixed;inset:auto 0 0;width:min(100%,550px);max-height:72dvh;display:flex;z-index:15;margin:auto;background:var(--sheet);border-radius:18px 18px 0 0;box-shadow:0 -20px 80px #0004;border:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom);animation:slideUp .18s ease-out}
+ #app .left-top{padding:18px;position:relative}
+ #app .left-top .panel-title{font-size:19px}
+ #app .left-top .eyebrow,#app .left-top p,#app .drag-dots,#app .left-footer{display:none}
+ #app .left-top .search,#app .left-top .search input{display:flex}
+ #app .library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 16px 12px;gap:8px}
+ #app .library-section{grid-column:1/-1;padding:8px 0 3px}
+ #app .library-node{flex-direction:row;align-items:center;gap:9px;padding:10px;margin:0}
+ #app .library-node strong{font-size:13px}
+ #app .library-node small{display:none}
+ #app .library-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;padding:10px}
+ #app .library-bottom button{white-space:normal;font-size:12px;padding:8px 5px}
+ #app #addMobile,#app #closeLibrary{display:flex}
+ #closeLibrary{position:absolute;top:14px;right:14px}
+ #app .right-head{position:sticky;top:0;z-index:1;background:var(--sheet)}
+ #app :is(textarea,input,select),.studio-window .plan-input{font-size:16px}
+ #app .canvas{min-height:0}
+ #app .minimap,#app .footer{display:none}
+ #app .canvas-toolbar{bottom:8px;left:50%;transform:translateX(-50%);gap:0;max-width:98%;padding:3px}
+ #app .canvas-toolbar .icon-button{width:35px;height:36px}
+ #app .canvas-toolbar #zoomText{min-width:39px}
+ #app .port:before{content:"";position:absolute;inset:-11px;border-radius:50%}
+ #app .studio-strip{justify-content:space-evenly;padding:5px 4px}
+ #app .studio-strip button{min-height:36px}
+ #commandBtn{margin-left:0}
+ #app .canvas-hint{pointer-events:none}
+ #app .console:not(.collapsed){height:clamp(104px,22dvh,168px)}
+ #app .step-bar{gap:6px;padding:7px}
+ #app .step-bar .button{font-size:12px;padding:8px}
+ #app .step-bar small{font-size:10px}
+ #app .step-bar strong{font-size:12px}
+ #app .connect-hint{white-space:normal;max-width:90%;top:48px;bottom:auto}
+ #dashboard .palette-key kbd{display:none}
+ #dashboard .palette-key{padding:7px}
+}
+@media(max-width:580px){
+ #dashboard .page-title:has(.generate-shortcut){flex-wrap:wrap}
+ #dashboard .page-title:has(.generate-shortcut) .dash-actions{width:100%}
+ #dashboard .page-title:has(.generate-shortcut) .dash-btn{flex:1;justify-content:center}
+ #dashboard .dash-top{gap:4px;padding:0 10px}
+ #dashboard .dash-top:has(#checkModel:not([hidden])) .dash-breadcrumb{display:none}
+ #dashboard .dash-top:has(#checkModel:not([hidden])) .dash-actions{width:100%;justify-content:end}
+ #app .topbar{gap:4px;padding:0 8px}
+ #app .home-back{padding:8px}
+ #app .header-right{gap:6px}
+ #app #runBtn kbd,#app .home-back strong{display:none}
+ #app .studio-strip button{padding:6px;gap:4px}
+ #app .studio-strip button svg{width:15px}
+ #app .studio-bar .tabs{gap:12px}
+ #app .studio-bar .tab{font-size:12px}
+ #app .canvas-toolbar .vertical-line{margin:0 1px}
+ #app .studio-actions .vertical-line{display:none}
+ #launch .hero-actions .launch-cta{font-size:13px;gap:5px;padding:0 10px}
+ #launch .demo-launch{min-width:109px}
+ .pro-actions .button{padding:10px;font-size:13px}
+}
+@media(max-width:410px){
+ #app .studio-strip :is(#shareBtn,#debugBtn,#generateBtn) svg{display:none}
+ #app .studio-strip button{padding:5px 7px}
+ #app .canvas-toolbar .icon-button{width:31px}
+ #app .topbar #onlineBtn{font-size:0;gap:0;padding:6px}
+ #app .topbar #onlineBtn svg{display:block;width:17px}
+ #app .studio-bar .tabs{gap:7px}
+ #app .studio-bar .tab{font-size:11px}
+}
+@media(max-height:510px) and (max-width:850px){#app .console:not(.collapsed){height:88px}#app .canvas-toolbar{bottom:3px}#app .canvas-hint{display:none}#app .studio-strip button{min-height:30px}#app .studio-bar{height:32px}#app .topbar{height:42px}}
+@keyframes slideUp{from{transform:translateY(18px);opacity:.5}}
+@media(prefers-reduced-motion:reduce){#app .workspace .right-panel,#app .workspace .left-panel{animation:none!important}}

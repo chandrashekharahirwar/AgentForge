@@ -135,7 +135,7 @@ export async function runOnline(input, {token, emit, signal, fetchImpl = fetch, 
   for (let round = 0; round <= MAX_CALLS; round++) {
     signal?.throwIfAborted();
     const tools = used < MAX_CALLS ? permitted : [];
-    const body = {model:MODEL,messages,stream:true,max_tokens:1200,provider:{max_price:{prompt:0,completion:0,request:0}},
+    const body = {model:MODEL,messages,stream:true,max_tokens:input.purpose==='plan'?3500:1200,provider:{max_price:{prompt:0,completion:0,request:0}},
       temperature:Number.isFinite(input.temperature) ? Math.min(1, Math.max(0,input.temperature)) : 0.4,
       ...(tools.length ? {tools,tool_choice:'auto'} : {})};
     const response = await fetchImpl(ROUTER + '/chat/completions', {
@@ -211,11 +211,11 @@ export async function finishAuthorization(params,storage,fetchImpl=fetch){
 }
 export function disconnect(){accountKey='';}
 export function connected(){return Boolean(accountKey);}
-export async function onlineAgent({prompt,system,temperature,tools,signal,onDelta,onTool},fetchImpl=fetch){
+export async function onlineAgent({prompt,system,temperature,tools,purpose,signal,onDelta,onTool},fetchImpl=fetch){
   let text='';
   const timeout=AbortSignal.timeout(90000);
   try{
-    await runOnline({prompt,system,temperature,tools:tools||'off'},{
+    await runOnline({prompt,system,temperature,purpose,tools:tools||'off'},{
       fetchImpl,token:accountKey,signal:signal?AbortSignal.any([signal,timeout]):timeout,
       emit(event){
         if(event.delta){text+=event.delta;onDelta?.(event.delta);}
