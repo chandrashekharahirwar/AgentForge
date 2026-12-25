@@ -1,3 +1,4 @@
+import {installCloud} from './cloud.js';
 import {installStudio} from './pro.js';
 import {stepGate} from './builder.js';
 import {arrange} from './layout.js';
@@ -14,6 +15,7 @@ import {TYPES,template,validate,execute,demoResponse,snapshotMemory} from './eng
 import {wikipediaSearch,requestAPI} from './tools.js';
 const $=id=>document.getElementById(id), all=(sel,root=document)=>[...root.querySelectorAll(sel)];
 const paths={
+ cloud:'<path d="M6.3 18.5h11A4.7 4.7 0 1 0 17 9.1 6.5 6.5 0 0 0 4.4 10.6 4.1 4.1 0 0 0 6.3 18.5Z"/>',
  step:'<path d="M5 5v14l10-7z M19 5v14"/>',
  arrange:'<rect x="2" y="8" width="6" height="8" rx="1.4"/><rect x="16" y="2" width="6" height="7" rx="1.4"/><rect x="16" y="15" width="6" height="7" rx="1.4"/><path d="M8 12h4M16 5.5h-4v13h4"/>',
  play:'<path d="m8 5 12 7-12 7V5Z"/>',text:'<path d="M4 7V4h16v3M12 4v16M8 20h8"/>',spark:'<path d="M12 2 14.5 9.5 22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/><path d="M19 3v4M17 5h4"/>',branch:'<path d="M6 3v12a4 4 0 0 0 4 4h6M6 8c0 4 4 4 8 4h2"/><circle cx="6" cy="3" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="18" cy="19" r="2"/>',code:'<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/>',output:'<path d="M4 5h16v14H4zM8 12h8m-3-3 3 3-3 3"/>',search:'<circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 4.4 4.4"/>',layers:'<path d="m12 3 10 6-10 6L2 9 12 3Zm-10 11 10 6 10-6"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/>',upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 17v4h16v-4"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M10 2h4l.8 3 2 .9 2.6-1.6 2.4 2.4-1.6 2.6.9 2 3 .8v3l-3 .8-.9 2 1.6 2.6-2.4 2.4-2.6-1.6-2 .9-.8 3h-4l-.8-3-2-.9-2.6 1.6-2.4-2.4L4 16l-.9-2-3-.8v-3l3-.8.9-2-1.6-2.6 2.4-2.4 2.6 1.6 2-.9L10 2Z" transform="translate(1 0) scale(.92)"/>',workflow:'<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><path d="M10 6.5h3a4 4 0 0 1 4 4V14M6.5 10v3a4 4 0 0 0 4 4H14"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/>',undo:'<path d="m8 5-5 5 5 5M3 10h11a6 6 0 0 1 6 6v2"/>',redo:'<path d="m16 5 5 5-5 5m5-5H10a6 6 0 0 0-6 6v2"/>',fit:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 3-3 4m0 3h.01"/>',cursor:'<path d="m4 3 15 10-8 1-4 7L4 3Z"/>',hand:'<path d="M8 13V5a2 2 0 0 1 4 0v7-9a2 2 0 0 1 4 0v9-5a2 2 0 0 1 4 0v8a7 7 0 0 1-7 7H11a6 6 0 0 1-5-2.6L2 14a2 2 0 0 1 3-2l3 3"/>',terminal:'<path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm3 5 3 3-3 3m6 0h4"/>',list:'<path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4"/>',trash:'<path d="M4 6h16m-2 0-1 15H7L6 6m3 0V3h6v3m-5 4v7m4-7v7"/>',chevron:'<path d="m6 14 6-6 6 6"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<path d="m5 12 4 4L19 6"/>',link:'<path d="M10 14a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2m2 4a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>'
@@ -122,6 +124,7 @@ function checkConnection(){
 }
 function navigate(action,id){
  if(dashboard.busy())return toast('Stop the current document task first.');
+ if(action==='cloud')return cloud.show();
  if(action==='commands')return pro.palette();
  if(action==='generate')return pro.generate();
  if(action==='edit')openStudio();
@@ -490,6 +493,7 @@ window.addEventListener('resize',()=>{if(innerWidth>850)hideSheets()});
 function commands(){
  const edit=fn=>()=>{if($('app').hidden)openStudio();else if(activeView!=='editor')setView('editor');fn()};
  return [
+  ['Private cloud','cloud',()=>cloud.show()],
   ['Generate workflow','spark',()=>pro.generate()],
   ['Open editor','workflow',()=>openStudio()],
   ['New workflow','plus',()=>workflowDialog()],
@@ -516,6 +520,13 @@ pro=installStudio({icon,esc,modal:openModal,close:closeModal,toast,connect:onlin
  save:g=>switchGraph({type:'create',graph:g}),
  state:()=>({graph,mode:opts.mode,endpoint:opts.endpoint,model:graph.nodes.find(n=>n.type==='agent')?.config.model||'gpt-4o-mini',
  busy:Boolean(checking||runController||playController||dashboard.busy())})});
+const cloud=installCloud({modal:openModal,esc,icon,toast,
+ active:()=>({...activeItem(book),graph:copy(graph)}),
+ open:(graph,cloud)=>switchGraph({type:'create',graph,cloud}),
+ link:(id,cloud)=>writeBook({type:'link',id,cloud}),
+ busy:()=>Boolean(checking||runController||playController||dashboard.busy()||dirty&&!persist()),
+ online:()=>connected()||dashboard.hasFile()
+});
 const landing=$('launch');
 // Refresh the library only in a resting UI. Never replace unsaved edits or a running graph.
 function syncBook(){
@@ -536,6 +547,10 @@ function enter(hash){
  syncBook();
  if(!read(BOOK_KEY,null))persist();
  dashboard.show(({'#library':'templates','#pdf':'documents'})[hash]||'overview');
+ if(hash==='#cloud'||hash==='#cloud-error'){
+   window.history.replaceState(null,'','#workspace');
+   cloud.show(hash==='#cloud-error'?'Sign-in could not be completed. Please try again.':'');
+ }
  if(hash==='#models')settings();
  if(hash==='#generate'){window.history.replaceState(null,'','#workspace');pro.generate()}
 }

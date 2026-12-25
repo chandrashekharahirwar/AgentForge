@@ -1,13 +1,13 @@
 {
   "name": "agentforge-studio",
-  "version": "3.3.0",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
   "description": "Visual, local-first AI workflow builder with a dependency-free DAG engine",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test tests/*.test.js",
-    "check": "node --check dist/app.js && node --check dist/engine.js && node --check dist/tools.js && node --check server.mjs && node --check providers.mjs && node --check dist/online.js && node --check dist/dashboard.js && node --check dist/workspace.js && node --check dist/documents.js && node --check dist/document-ui.js && node --check scripts-build.mjs && node --check dist/recipes.js && node --check dist/layout.js && node --check dist/launch.js && node --check dist/builder.js && node --check dist/pro.js && node --check dist/exporter.js",
+    "check": "node --check dist/app.js && node --check dist/engine.js && node --check dist/tools.js && node --check server.mjs && node --check providers.mjs && node --check dist/online.js && node --check dist/dashboard.js && node --check dist/workspace.js && node --check dist/documents.js && node --check dist/document-ui.js && node --check scripts-build.mjs && node --check dist/recipes.js && node --check dist/layout.js && node --check dist/launch.js && node --check dist/builder.js && node --check dist/pro.js && node --check dist/exporter.js && node --check dist/cloud.js && node --check api/cloud.js && node --check lib/cloud-auth.js && node --check lib/social.js && node --check lib/library.js",
     "build": "node scripts-build.mjs"
   },
   "engines": {
@@ -15,6 +15,11 @@
   },
   "license": "MIT",
   "dependencies": {
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
+    "@vercel/blob": "3.0.1",
+    "iron-session": "9.1.1",
+    "oauth4webapi": "3.8.9",
     "pdfjs-dist": "5.6.205"
   }
 }

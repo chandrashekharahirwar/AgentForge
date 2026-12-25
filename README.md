@@ -6,9 +6,9 @@
 
 **Connect AI agents on a visual canvas and trace a question from input to answer.**
 
-**[Generate a workflow](https://agentforge-black.vercel.app/#generate) · [Run the demo](https://agentforge-black.vercel.app/#demo) · [Open workspace](https://agentforge-black.vercel.app/#workspace) · [Browse templates](https://agentforge-black.vercel.app/#library) · [Try PDF chat](https://agentforge-black.vercel.app/#pdf)**
+**[Private cloud](https://agentforge-black.vercel.app/#cloud) · [Generate a workflow](https://agentforge-black.vercel.app/#generate) · [Run the demo](https://agentforge-black.vercel.app/#demo) · [Open workspace](https://agentforge-black.vercel.app/#workspace) · [Browse templates](https://agentforge-black.vercel.app/#library) · [Try PDF chat](https://agentforge-black.vercel.app/#pdf)**
 
-[![Version](https://img.shields.io/badge/version-3.3.0-8b5cf6?style=flat-square)](https://github.com/chandrashekharahirwar/AgentForge)
+[![Version](https://img.shields.io/badge/version-4.0.0-8b5cf6?style=flat-square)](https://github.com/chandrashekharahirwar/AgentForge)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES_Modules-f7df1e?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
 [![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Tests](https://github.com/chandrashekharahirwar/AgentForge/actions/workflows/test.yml/badge.svg)](https://github.com/chandrashekharahirwar/AgentForge/actions/workflows/test.yml)
@@ -24,7 +24,24 @@
 
 ## What's new
 
-**AgentForge 3.3** turns a prompt into an editable workflow. Try [Generate](https://agentforge-black.vercel.app/#generate) with this request.
+### Private cloud in 4.0
+
+[Open your private library](https://agentforge-black.vercel.app/#cloud) or choose **Cloud** in the workspace. Press **Ctrl/Cmd + K** in the editor to find **Private cloud**. You can keep building locally without an account.
+
+1. Select **Create a new passkey** once. Save it in a password manager that syncs across your devices. Keep a backup. Losing the passkey can mean losing access.
+2. Review your current workflow and select **Save to cloud**. Canvas edits continue to save in your browser. Use **Save changes** to update the cloud copy explicitly.
+3. On another device, use **Sign in with a passkey** with that same passkey. Choose **Open copy** to create a local project. No workflow runs automatically.
+4. **Refresh** checks for newer versions. If a different device has already edited the cloud version, open it or save a separate copy. Removing a cloud copy leaves local projects intact. Signing out also leaves local copies on the device.
+
+Each sign-in method has a separate library. The hosted app offers passkeys. Google and GitHub appear only on deployments with their respective OAuth credentials. Model connections are independent of Cloud sign-in.
+
+**Data and limits.** Each account has a SQLite database in private Vercel Blob storage. The server reads and writes the small database as one file, using its ETag to detect conflicting updates. This design fits a personal portfolio demo with occasional manual saves. Each library holds up to 30 workflows and 1 MiB of workflow JSON, with a 96 KiB maximum per workflow. Provider quotas also apply.
+
+Cloud saves include prompts, default inputs and node settings. Review them before uploading. Credential detection is best effort. The app excludes model connection settings, PDF files, chat history, run logs and stored memory values. Shared links are a separate feature. Anyone with a link can read the data embedded in it.
+
+### Workflow tools
+
+The generator turns a prompt into an editable workflow. Try [Generate](https://agentforge-black.vercel.app/#generate) with this request.
 
 > Compare two ways to cut water use on campus and recommend one.
 
@@ -132,9 +149,10 @@ Use public information for online runs. OpenRouter and the selected model provid
 | Memory | Recall and store bounded local context by key across successful runs. |
 | Search and API tools | Retrieve Wikipedia results, optionally use Brave Search, and call CORS-enabled HTTPS APIs. |
 | Playground | Test an individual agent in a streaming chat without running the workflow. |
+| Private cloud | Sign in with a passkey, save a workflow and open a copy across devices. |
 | Local workspace | Save workflows in browser storage and transfer them as JSON. |
 | Flexible execution | Simulated demo, opt-in online AI, local Ollama, or a custom OpenAI-compatible provider. |
-| Developer friendly | Built-in test suite, GitHub Actions checks and a single direct package dependency. |
+| Developer friendly | Built-in test suite, GitHub Actions checks and pinned dependencies. |
 
 ### Supported nodes
 
@@ -273,10 +291,11 @@ npm start
 
 ## Architecture
 
-The browser runs the editor, graph executor and document search. Only the optional local adapters require the Node server. The hosted build serves static files.
+The browser runs the editor, graph executor and document search. The hosted editor uses static assets plus a Node.js function for private cloud operations. Local model adapters run on the loopback server.
 
 | Module | Responsibility |
 | --- | --- |
+| [Cloud panel](dist/cloud.js) · [API](api/cloud.js) · [Database](lib/library.js) | Handle WebAuthn, optional OAuth, per-user SQLite storage and version checks. |
 | [Planner](dist/builder.js) · [Studio tools](dist/pro.js) · [Exporter](dist/exporter.js) | Validate generated plans, share graph copies, pause execution and create runnable code. |
 | [Launch](dist/launch.js) · [Templates](dist/recipes.js) | Render the public demo and build independent workflow examples. |
 | [Dashboard](dist/dashboard.js) · [Workspace](dist/workspace.js) | Save workflows, migrate older data and calculate recent run statistics. |
@@ -298,9 +317,25 @@ The suite runs both code exports with Python 3 and Node. Tests cover plan valida
 
 ### Deployment
 
-Deploy the repository root to Vercel using the Other preset and [vercel.json](vercel.json). The build copies the pinned PDF.js browser library, worker and license to `dist/`, which Vercel serves as a static site. The online connection uses HTTPS and communicates directly with OpenRouter. No shared model credentials or hosted inference proxy are needed. A Git integration is required for automatic redeployment on push.
+Deploy the repository root to Vercel using the Other preset and [vercel.json](vercel.json). The build copies PDF.js and SimpleWebAuthn browser assets and licenses to `dist/`. Vercel serves that directory alongside `/api/cloud`. The online connection uses HTTPS and communicates directly with OpenRouter. No shared model credentials or hosted inference proxy are needed. A Git integration is required for automatic redeployment on push.
 
 For local development, use `npm start` to serve the studio and optional Ollama, Brave and OpenAI-compatible routes. The local server binds to loopback. Never publish server credentials or place them in a workflow.
+
+### Configure a private library on your deployment
+
+1. Connect a **private** Vercel Blob store to the project. Give the server function access via the project's Blob environment variable. Use a separate store and session secret for a separate environment.
+2. Set `AGENTFORGE_ORIGIN` to the canonical HTTPS origin without a trailing slash. The default is `https://agentforge-black.vercel.app`. Keep that hostname stable because passkeys are bound to the domain.
+3. Set `AGENTFORGE_SESSION_SECRET` as a sensitive server variable with at least 32 random bytes encoded as base64url. Rotating it signs everyone out. Sessions use encrypted, HTTP-only, secure cookies for seven days. Challenges expire after five minutes.
+4. Optionally register separate web OAuth applications and set both server variables for each provider. Append the callback path below to the exact origin. Keep client secrets out of source code, screenshots and chat.
+
+| Provider | Callback path | Server variables |
+| --- | --- | --- |
+| [GitHub](https://github.com/settings/developers) | `/api/cloud?callback=github` | `AF_GITHUB_CLIENT_ID`, `AF_GITHUB_CLIENT_SECRET` |
+| [Google](https://console.cloud.google.com/auth/clients) | `/api/cloud?callback=google` | `AF_GOOGLE_CLIENT_ID`, `AF_GOOGLE_CLIENT_SECRET` |
+
+Redeploy after changing the settings. OAuth uses state and PKCE. Google uses an OpenID nonce, and GitHub requires only the public identity. The app discards provider tokens after identity verification. For wider public use, add traffic limits and monitored backups before scaling the service.
+
+The cloud test suite runs a software WebAuthn fixture and real SQLite against an in-memory object store. It also checks origin handling, account isolation, stale edits, storage limits, sign-out and OAuth setup without contacting a live identity provider.
 
 ## Roadmap
 
@@ -321,6 +356,7 @@ For local development, use `npm start` to serve the studio and optional Ollama, 
 - [x] Share links, step debugging and command palette
 - [x] Standalone Python and JavaScript exports
 - [x] Touch editing and responsive previews
+- [x] Passkey accounts and private cloud workflows with version checks
 - [ ] Authenticated custom tools
 - [x] Multiple workflow projects, dashboard analytics and theme switch
 - [x] PDF chat with local retrieval, page references and opt-in model answers
@@ -338,6 +374,6 @@ Released under the [MIT License](LICENSE).
 
 <div align="center">
 
-Maintained by [Chandrashekhar Ahirwar](https://github.com/chandrashekharahirwar) · AgentForge v3.3.0
+Maintained by [Chandrashekhar Ahirwar](https://github.com/chandrashekharahirwar) · AgentForge v4.0.0
 
 </div>

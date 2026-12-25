@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta name="referrer" content="no-referrer"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101116"><meta name="description" content="AgentForge — a visual AI workflow builder."><title>AgentForge — Visual AI workflow builder</title><link rel="icon" href="./logo.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./dashboard.css"><link rel="stylesheet" href="./launch.css"><link rel="stylesheet" href="./pro.css"></head>
+<head><meta name="referrer" content="no-referrer"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#101116"><meta name="description" content="AgentForge — a visual AI workflow builder."><title>AgentForge — Visual AI workflow builder</title><link rel="icon" href="./logo.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./dashboard.css"><link rel="stylesheet" href="./launch.css"><link rel="stylesheet" href="./pro.css"><link rel="stylesheet" href="./cloud.css"></head>
 <body>
 <div id="launch" hidden></div>
 <div id="dashboard" hidden>
@@ -11,7 +11,7 @@
     <div class="local-account"><span class="avatar">AF</span><span><strong>Local workspace</strong><small>Saved on this device</small></span></div></div>
   </aside>
   <section class="dash-right">
-    <header class="dash-top"><div class="dash-breadcrumb"><span data-icon="grid"></span><span>Workspace</span><i>/</i><strong id="dashPath">Overview</strong></div><div class="dash-actions"><button class="dash-btn palette-key" data-go="commands" title="Commands (Ctrl or Cmd + K)" aria-label="Command palette"><span data-icon="search"></span><kbd>Ctrl K</kbd></button><button class="dash-btn" id="checkModel" data-go="verify" hidden>Verify AI</button><button class="dash-btn" id="dashMode" data-go="online">Try online AI</button></div></header>
+    <header class="dash-top"><div class="dash-breadcrumb"><span data-icon="grid"></span><span>Workspace</span><i>/</i><strong id="dashPath">Overview</strong></div><div class="dash-actions"><button class="dash-btn" id="dashCloud" data-go="cloud" title="Private cloud" aria-label="Private cloud"><span data-icon="cloud"></span><span>Cloud</span></button><button class="dash-btn palette-key" data-go="commands" title="Commands (Ctrl or Cmd + K)" aria-label="Command palette"><span data-icon="search"></span><kbd>Ctrl K</kbd></button><button class="dash-btn" id="checkModel" data-go="verify" hidden>Verify AI</button><button class="dash-btn" id="dashMode" data-go="online">Try online AI</button></div></header>
     <main id="dashMain"><div id="dashContent"></div><div id="pdfPage" hidden></div></main>
   </section>
 </div>
@@ -60,10 +60,11 @@
     </section>
     <aside class="right-panel" id="rightPanel"><div class="right-head"><div><div class="eyebrow">INSPECTOR</div><h2>Node settings</h2></div><button class="icon-button" title="Deselect node" id="deselectBtn"><span data-icon="x"></span></button></div><div id="inspector"></div></aside>
   </main>
-  <footer class="footer"><span><i></i> AgentForge Studio <span class="footer-sep">|</span> <span id="modeLabel">Demo mode</span></span><span>Workflows saved in this browser <span class="footer-sep">|</span> v3.3.0</span></footer>
+  <footer class="footer"><span><i></i> AgentForge Studio <span class="footer-sep">|</span> <span id="modeLabel">Demo mode</span></span><span>Workflows saved in this browser <span class="footer-sep">|</span> v4.0.0</span></footer>
 </div>
 <div id="sheetShade" hidden></div>
 <div id="modal" class="modal-shell" hidden><div class="modal-backdrop" data-close-modal></div><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><header><h2 id="modalTitle"></h2><button class="icon-button" data-close-modal aria-label="Close dialog"><span data-icon="x"></span></button></header><div id="modalBody"></div></section></div>
 <input type="file" id="fileInput" accept="application/json,.json" hidden><div id="toast" role="status" class="toast" hidden></div>
+<script src="./passkeys.js" defer></script>
 <script type="module" src="./app.js"></script>
 </body></html>

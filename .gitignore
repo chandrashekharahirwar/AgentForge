@@ -7,3 +7,6 @@ node_modules/
 dist/pdf.min.mjs
 dist/pdf.worker.min.mjs
 dist/pdfjs-LICENSE.txt
+
+dist/passkeys.js
+dist/passkeys-LICENSE.txt

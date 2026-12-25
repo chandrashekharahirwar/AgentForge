@@ -1,0 +1,29 @@
+#afCloud {color:#eeeef7; font-size:14px}
+#afCloud .button {min-height:37px;justify-content:center;white-space:nowrap}
+.af-welcome{text-align:center;padding:7px 14px 10px}
+.af-welcome i{display:grid;place-items:center;margin:0 auto 18px;width:64px;height:64px;color:#cbadff;border-radius:19px;border:1px solid #654b95;background:linear-gradient(135deg,#423068,#28213e);box-shadow:0 0 36px #9655ff23}
+.af-welcome strong{font:700 20px Manrope,system-ui;letter-spacing:-.6px}
+.af-welcome p{max-width:340px;margin:10px auto}
+.af-stack{display:grid;gap:10px}
+#afCloud .af-stack button{min-height:45px}
+#afCloud .af-caption{font-size:12px;margin:16px 0;line-height:1.55}
+.af-local{display:flex;align-items:center;gap:8px;font-size:12px;color:#c5c2d3;border-top:1px solid #353643;padding-top:14px}
+.af-feature{padding:17px;border-radius:12px;border:1px solid #514374;background:linear-gradient(115deg,#302747,#211f31);margin:8px 0 15px}
+.af-feature>small{letter-spacing:1.4px;color:#ceb4ff;font:11px var(--mono)}
+.af-feature strong{display:block;margin-top:7px;font-size:18px;overflow-wrap:anywhere}
+#afCloud .af-feature p{color:#c1bed4;font-size:12px}
+.af-buttons,.af-row,.af-account>div{display:flex;gap:8px;align-items:center}
+.af-buttons{flex-wrap:wrap}
+.af-row{justify-content:space-between}
+.af-file{border-top:1px solid #363744;padding:10px 0}
+.af-file>div{min-width:0;flex:1}
+.af-file strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.af-file small{display:block;color:#a5a4b8;margin-top:5px;font-size:12px}
+.af-account{color:#c7b9f8;margin-top:-6px}
+.af-notice:not(:empty){margin:14px 0;font-size:13px;line-height:1.5;color:#ffb5af}
+.af-notice.good{color:#82debc}
+#afCloud .af-warning{color:#ffdc99}
+#dashCloud{color:var(--lav)}
+@media(max-width:755px){#dashCloud span:last-child{display:none}#dashCloud{padding:9px}.dash-top>.dash-actions{gap:5px;flex-wrap:nowrap}}
+@media(max-width:470px){.dash-top .dash-breadcrumb{display:none}.dash-top>.dash-actions{width:100%;justify-content:flex-end}.dash-top #dashCloud{margin-right:auto}.dash-top #dashCloud span{display:inline}}
+@media(max-width:380px){.dash-top #dashCloud span:last-child{display:none}.dash-top{padding:0 9px}.af-file .button{font-size:12px;padding:5px 8px}}

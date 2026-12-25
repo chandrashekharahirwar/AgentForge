@@ -71,7 +71,7 @@ export function mountLaunch({root,icon,open,create}){
     <main>
       <section class="intro">
         <div class="hero-copy">
-          <a class="release-link" href="${github}#whats-new" target="_blank" rel="noopener noreferrer"><span>v3.3</span> AI workflow generator ${icon('arrow',14)}</a>
+          <a class="release-link" href="#cloud"><span>v4.0</span> Private cloud workflows ${icon('arrow',14)}</a>
           <h1>Build AI workflows.<br><em>See every step.</em></h1>
           <p>Connect agents, tools and data on a visual canvas. <br>Run a workflow and inspect every result as it happens.</p>
           <div class="hero-actions" id="demo-controls"><a class="launch-cta" href="#generate">Generate workflow ${icon('arrow',18)}</a>
@@ -131,7 +131,7 @@ export function mountLaunch({root,icon,open,create}){
   };
   for (const button of root.querySelectorAll('[data-recipe]'))button.onclick=()=>create(button.dataset.recipe);
   return hash=>{
-    if(['#workspace','#library','#pdf','#models','#generate'].includes(hash))return open(hash);
+    if(['#workspace','#library','#pdf','#models','#generate','#cloud','#cloud-error'].includes(hash))return open(hash);
     root.hidden=false;
     root.scrollTop=0;
     const target={'#demo':'example-form','#templates':'templates','#guide':'guide'}[hash];

@@ -27,12 +27,18 @@ export function revise(book,action,id=()=>crypto.randomUUID(),now=Date.now()){
   if(!found)throw Error('Workflow no longer exists.');
   switch(action.type){
     case 'edit':
-      items=items.map(entry=>entry.id===target?item(action.graph,target,now):entry);
+      items=items.map(entry=>entry.id===target?{...entry,...item(action.graph,target,now)}:entry);
+      break;
+    case 'link':
+      items=items.map(entry=>entry.id===target?{...entry,cloud:duplicate(action.cloud)}:entry);
       break;
     case 'create':
     case 'duplicate': {
       const graph=action.type==='duplicate'?{...found.graph,name:found.graph.name+' copy'}:action.graph;
-      active=id();items=[item(graph,active,now),...items];break;
+      active=id();
+      const created=item(graph,active,now);
+      if(action.type==='create'&&action.cloud)created.cloud=duplicate(action.cloud);
+      items=[created,...items];break;
     }
     case 'switch':active=target;break;
     case 'delete':
